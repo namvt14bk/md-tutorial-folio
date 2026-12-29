@@ -316,7 +316,7 @@ body[data-night] .md-quiz-badge {
 }
 
 .ftp-input {
-  width: 38px;
+  width: 62px;
   height: 22px;
   border-radius: 5px;
   border: 1px solid color-mix(in srgb, var(--fg, #1a1917) 18%, transparent);
@@ -545,10 +545,10 @@ body[data-night] .md-vol-btn {
 }
 
 .md-ch-pill {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   height: 28px;
-  max-width: 210px;
+  line-height: 26px;
+  max-width: 310px;
   padding: 0 10px;
   margin-left: 6px;
   border-radius: 8px;
@@ -562,6 +562,7 @@ body[data-night] .md-vol-btn {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  vertical-align: middle;
   cursor: pointer;
   transition: background 0.14s ease, opacity 0.14s ease;
 }
