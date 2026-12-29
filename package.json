@@ -2,7 +2,7 @@
   "name": "md-tutorial-folio",
   "version": "1.0.0",
   "private": true,
-  "description": "Interactive 3D hardcover edition of Molecular Dynamics Tutorial for Beginners powered by Folio.",
+  "description": "Interactive 3D hardcover edition of 24ssuman's Molecular Dynamics Tutorial for Beginners (MIT) powered by proclus381's Folio (GPL-3.0).",
   "license": "GPL-3.0-only",
   "scripts": {
     "start": "node server.js",
