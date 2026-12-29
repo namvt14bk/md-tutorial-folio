@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Molecular Dynamics Tutorial — 3D Folio Edition</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="icon" href="modules/assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --accent: #1b3b5a;
+      --accent-soft: #e8eef5;
+    }
+    .brand-mark { background: #1b3b5a !important; color: #f8fafc !important; }
+    .chapter-card:hover { border-color: #1b3b5a; }
+    .badge-core { background: #e8eef5; color: #1b3b5a; }
+    .badge-water { background: #e0f2fe; color: #0369a1; }
+    .badge-supp { background: #f1f5f9; color: #334155; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .card-actions a {
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 6px; text-decoration: none;
+      border: 1px solid var(--border, #cbd5e1);
+      color: #1b3b5a; background: #f8fafc;
+    }
+    .card-actions a.primary {
+      background: #1b3b5a; color: #ffffff; border-color: #1b3b5a;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-link" href="index.html"><span class="brand-mark">MD</span><span>MD Tutorial · 3D Folio</span></a>
+      <span class="topbar-crumb">/ Single Volume Edition</span>
+    </div>
+    <div class="topbar-right">
+      <a class="btn btn-primary" href="book-3d.html" style="background:#1b3b5a;border-color:#1b3b5a;">📖 Open 3D Book</a>
+      <a class="btn" href="modules/index.html">HTML Course</a>
+      <button type="button" class="btn" id="theme-toggle">☾ Dark</button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <header class="chapter-header">
+      <div class="chapter-kicker">3D Interactive Book · Single Unified Volume</div>
+      <h1>Molecular Dynamics Tutorial for Beginners</h1>
+      <div class="chapter-meta">
+        <span>Read the entire 15-module course as one hardcover 3D Folio book with live Canvas2D simulations, interactive plots, quizzes, and Python listings.</span>
+        <span id="overall-progress">Loading volume metadata…</span>
+      </div>
+      <div class="progress-bar-wrap" aria-label="Volume progress">
+        <div class="progress-bar-fill" id="overall-bar" style="width:100%;background:#1b3b5a;"></div>
+      </div>
+    </header>
+
+    <section>
+      <h2>Core Track — Modules 1–8</h2>
+      <div class="hub-grid" id="core-grid"></div>
+    </section>
+
+    <section>
+      <h2>Water Track — Modules 9–12</h2>
+      <div class="hub-grid" id="water-grid"></div>
+    </section>
+
+    <section>
+      <h2>Supplements — S1–S3</h2>
+      <div class="hub-grid" id="supp-grid"></div>
+    </section>
+
+    <footer class="hub-footer">
+      <span>Original course by <strong>Suman Saha</strong> (MIT License) · Built on Folio 3D Engine (Three.js + PDF.js).</span>
+      <a href="modules/index.html">Original HTML View</a>
+    </footer>
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme === 'dark';
+      root.dataset.theme = dark ? 'light' : 'dark';
+      themeBtn.textContent = dark ? '☾ Dark' : '☀ Light';
+    });
+
+    async function loadHub() {
+      const resp = await fetch('assets/md/volumes-meta.json', { cache: 'no-store' });
+      const data = await resp.json();
+      const vol = data.volumes && data.volumes.md;
+      if (!vol || !vol.chapters) return;
+
+      const coreGrid = document.getElementById('core-grid');
+      const waterGrid = document.getElementById('water-grid');
+      const suppGrid = document.getElementById('supp-grid');
+
+      const entries = Object.entries(vol.chapters).sort((a, b) => (a[1].order ?? 99) - (b[1].order ?? 99));
+      let cursor = 1;
+      for (const [chId, ch] of entries) {
+        const startPage = cursor;
+        const endPage = cursor + ch.pages - 1;
+        cursor += ch.pages;
+
+        const num = chId.replace(/^md-/, '');
+        const isSupp = num.startsWith('s');
+        const isWater = !isSupp && Number(num) >= 9;
+        const badgeCls = isSupp ? 'badge-supp' : isWater ? 'badge-water' : 'badge-core';
+        const badgeTxt = isSupp ? 'Supplement' : isWater ? 'Water' : 'Core';
+        const label = isSupp ? num.toUpperCase() : `Module ${Number(num)}`;
+        const cleanTitle = String(ch.title || chId).replace(/^(Module|Supplement)\s+\S+\s*·\s*/i, '');
+
+        const card = document.createElement('div');
+        card.className = 'chapter-card';
+        card.innerHTML = `
+          <div class="chapter-card-top">
+            <span>${label}</span>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="chapter-card-title">${cleanTitle}</div>
+          <div class="chapter-card-meta">Pages ${startPage}–${endPage} (${ch.pages} p.)</div>
+          <div class="card-actions">
+            <a class="primary" href="book-3d.html?ch=${chId}">📖 3D Book</a>
+            <a href="${ch.htmlFile}">HTML View</a>
+          </div>
+        `;
+        (isSupp ? suppGrid : isWater ? waterGrid : coreGrid).appendChild(card);
+      }
+
+      document.getElementById('overall-progress').textContent =
+        `${entries.length} modules · ${vol.totalPages} pages · 1 unified volume`;
+    }
+    loadHub().catch(console.error);
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Supplement S2 · WHAM Walkthrough",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-s2",
+  "htmlFile": "modules/s2-wham.html",
+  "pages": 18,
+  "volumePages": 239,
+  "pdfFile": "assets/books/md-s2/book.pdf",
+  "outline": [
+    {
+      "title": "Supplement S2: WHAM Walkthrough",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "PMF and probability",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Toy double well",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.1: Toy double-well: potential and PMF",
+      "page": 4,
+      "depth": 1
+    },
+    {
+      "title": "Umbrella biases",
+      "page": 5,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.2: Harmonic umbrella biases and biased potentials",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Lab S2.3: Biased densities and biased PMFs per window",
+      "page": 6,
+      "depth": 1
+    },
+    {
+      "title": "Synthetic umbrella data",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.4: Synthetic umbrella histograms and overlap matrix",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "The WHAM equations",
+      "page": 9,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.5: WHAM, one iteration at a time",
+      "page": 11,
+      "depth": 1
+    },
+    {
+      "title": "Reconstructed vs true PMF",
+      "page": 12,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.6: WHAM reconstruction quality",
+      "page": 12,
+      "depth": 1
+    },
+    {
+      "title": "Lab S2.7: WHAM convergence trace",
+      "page": 14,
+      "depth": 1
+    },
+    {
+      "title": "How WHAM stitches windows",
+      "page": 15,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.8: Which window contributes where",
+      "page": 15,
+      "depth": 1
+    },
+    {
+      "title": "Experiment: poor overlap",
+      "page": 16,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.9: WHAM in real time",
+      "page": 17,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Setup: imports, random generator and temperature",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(0)\n\nk_B = 1.0\nT = 1.0\nbeta = 1.0 / (k_B * T)\n\nplt.rcParams['figure.dpi'] = 120\n\n\n# Beginner-friendly runtime switch",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Define U(x), the grid, and the exact PMF",
+      "code": "a = 10.0\n\ndef U(x):\n    return a * (x**2 - 1.0) ** 2\n\n# Discretize x for plotting + for binned WHAM later\nx_min, x_max = -2.2, 2.2\nn_grid = 1201\nx_grid = np.linspace(x_min, x_max, n_grid)\ndx = x_grid[1] - x_grid[0]\n\n# True (unbiased) distribution on the grid and the corresponding PMF\np_true_unnorm = np.exp(-beta * U(x_grid))\nP_true = p_true_unnorm / np.trapz(p_true_unnorm, x_grid)\nF_true = - (1.0/beta) * np.log(P_true)\nF_true -= np.min(F_true)\n\nplt.figure(figsize=(7, 4))\nplt.plot(x_grid, U(x_grid), label=r'$U(x)$')\nplt.plot(x_grid, F_true, '--', label=r'True PMF $F(x)$ (shifted)')\nplt.xlabel('x')\nplt.ylabel('energy')\nplt.ylim(0,20)\nplt.xlim(-2, 2)\nplt.title('Toy double-well: potential and PMF')\nplt.grid(True, alpha=0.3)\nplt.legend()\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code3",
+      "title": "Umbrella parameters; plot biases and biased potentials",
+      "code": "# Umbrella parameters\nnum_windows = 10\nk_umb = 30.0\ncenters = np.linspace(-1.6, 1.6, num_windows)\n\ndef w_i(x, x0):\n    return 0.5 * k_umb * (x - x0) ** 2\n\n# Plot the biases and biased potentials\nplt.figure(figsize=(7, 4))\nfor x0 in centers:\n    plt.plot(x_grid, w_i(x_grid, x0), alpha=0.6)\nplt.xlabel('x')\nplt.ylabel(r'bias $w_i(x)$')\nplt.title('Harmonic umbrella biases')\nplt.ylim(0,20)\nplt.xlim(-2, 2)\n# plt.grid(True, alpha=0.3)\nplt.tight_layout()\nplt.show()\n\nplt.figure(figsize=(7, 4))\nplt.plot(x_grid, U(x_grid), color='k', lw=2, label=r'$U(x)$')\nfor x0 in centers:\n    plt.plot(x_grid, U(x_grid) + w_i(x_grid, x0), alpha=0.6)\nplt.xlabel('x')\nplt.ylabel(r'$U(x)+w_i(x)$')\nplt.title('Biased potentials per window')\nplt.ylim(0,20)\nplt.xlim(-2, 2)\n# plt.grid(True, alpha=0.3)\nplt.legend(loc='upper right')\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code4",
+      "title": "Exact biased densities and biased PMFs per window",
+      "code": "# Compute biased distributions exactly on the grid\nP_biased = []\nfor x0 in centers:\n    p = np.exp(-beta * (U(x_grid) + w_i(x_grid, x0)))\n    p /= np.trapz(p, x_grid)\n    P_biased.append(p)\nP_biased = np.array(P_biased)  # (n_win, n_grid)\n\nplt.figure(figsize=(7, 4))\nfor i, x0 in enumerate(centers):\n    plt.plot(x_grid, P_biased[i], label=f'i={i}, x0={x0:.2f}', alpha=0.7)\nplt.xlabel('x')\nplt.ylabel(r'$P_i(x)$ (biased)')\nplt.title('Biased probability densities per window')\nplt.xlim(-2, 2)\nplt.ylim(bottom=0)\n# plt.grid(True, alpha=0.3)\nplt.tight_layout()\nplt.show()\n\n# Biased PMFs (shift each to its own minimum for visualization)\nplt.figure(figsize=(7, 4))\nfor i, x0 in enumerate(centers):\n    Fi = - (1.0/beta) * np.log(P_biased[i])\n    Fi -= np.min(Fi)\n    plt.plot(x_grid, Fi, alpha=0.7)\nplt.xlabel('x')\nplt.ylabel(r'$F_i(x)$ (shifted)')\nplt.ylim(0,20)\nplt.xlim(-2, 2)\nplt.title('Biased PMFs per window (each shifted)')\n# plt.grid(True, alpha=0.3)\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code5",
+      "title": "Bin, sample each window, and build N_ij",
+      "code": "# WHAM binning\nn_bins = 120\nbin_edges = np.linspace(x_min, x_max, n_bins + 1)\nbin_centers = 0.5 * (bin_edges[1:] + bin_edges[:-1])\n\n# Sample counts per window\nn_per_window = 5000\n\n# Precompute biased probability mass per bin for sampling\n# (integrate P_i(x) over each bin approximately via the grid)\n\nbin_index = np.clip(np.digitize(x_grid, bin_edges) - 1, 0, n_bins - 1)\n\nPmass = np.zeros((num_windows, n_bins))\nfor i in range(num_windows):\n    for j in range(n_bins):\n        mask = bin_index == j\n        Pmass[i, j] = np.sum(P_biased[i, mask]) * dx\n    Pmass[i] /= np.sum(Pmass[i])\n\n# Draw samples by first choosing a bin then uniformly within the bin\nsamples = []\nfor i in range(num_windows):\n    chosen_bins = rng.choice(n_bins, size=n_per_window, p=Pmass[i])\n    x_lo = bin_edges[chosen_bins]\n    x_hi = bin_edges[chosen_bins + 1]\n    x_samp = x_lo + rng.random(n_per_window) * (x_hi - x_lo)\n    samples.append(x_samp)\n\nn_i = np.array([len(s) for s in samples], dtype=int)\n\n# Histogram counts N_ij\nN_ij = np.zeros((num_windows, n_bins), dtype=int)\nfor i in range(num_windows):\n    N_ij[i], _ = np.histogram(samples[i], bins=bin_edges)\n\n# Plot window histograms (densities)\nbin_width = bin_edges[1] - bin_edges[0]\nplt.figure(figsize=(7, 4))\nfor i in range(num_windows):\n    dens = N_ij[i] / (n_i[i] * bin_width)\n    plt.plot(bin_centers, dens, alpha=0.65)\nplt.xlabel('x')\nplt.ylabel('density (biased)')\nplt.xlim(-2,2)\nplt.ylim(bottom=0)\nplt.title('Synthetic umbrella histograms (check overlap)')\nplt.grid(True, alpha=0.3)\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code6",
+      "title": "Overlap matrix and nearest-neighbour summary",
+      "code": "p_ij = np.zeros_like(N_ij, dtype=float)\nfor i in range(num_windows):\n    if n_i[i] > 0:\n        p_ij[i] = N_ij[i] / np.sum(N_ij[i])\n\nBC = np.zeros((num_windows, num_windows), dtype=float)\nfor i in range(num_windows):\n    for k in range(num_windows):\n        if np.sum(p_ij[i]) > 0 and np.sum(p_ij[k]) > 0:\n            BC[i, k] = np.sum(np.sqrt(p_ij[i] * p_ij[k]))\n\nplt.figure(figsize=(6.2, 5.2))\nplt.imshow(BC, origin='lower', vmin=0, vmax=1, cmap='viridis')\nplt.colorbar(label='histogram overlap')\nplt.title('Window overlap (higher is better)')\nplt.xlabel('window')\nplt.ylabel('window')\nplt.tight_layout()\nplt.show()\n\nif num_windows >= 2:\n    nn = [BC[i, i+1] for i in range(num_windows-1)]\n    print(f\"Nearest-neighbor overlap: min={min(nn):.3f}, median={np.median(nn):.3f}, max={max(nn):.3f}\")",
+      "output": "Nearest-neighbor overlap: min=0.085, median=0.841, max=0.899"
+    },
+    {
+      "id": "code7",
+      "title": "run_wham: the self-consistent iteration",
+      "code": "import warnings\n\ndef run_wham(N_ij, n_i, u_ij, max_iter=20000, tol=1e-8):\n    '''Return (P_j, f_i, delta_f_hist).'''\n    N_ij = np.asarray(N_ij)\n    n_i = np.asarray(n_i)\n    u_ij = np.asarray(u_ij)\n\n    n_win, n_bins = N_ij.shape\n\n    # init\n    f_i = np.zeros(n_win)\n    P_j = np.sum(N_ij, axis=0).astype(float)\n    if np.sum(P_j) <= 0:\n        raise ValueError('No counts in any bin.')\n    P_j /= np.sum(P_j)\n\n    delta_hist = []\n\n    for it in range(max_iter):\n        f_old = f_i.copy()\n\n        # Update P_j\n        denom = np.sum(n_i[:, None] * np.exp(f_i[:, None] - u_ij), axis=0)\n        numer = np.sum(N_ij, axis=0)\n\n        P_new = np.zeros_like(P_j)\n        ok = denom > 1e-300\n        P_new[ok] = numer[ok] / denom[ok]\n\n        s = np.sum(P_new)\n        if s <= 0:\n            raise RuntimeError('WHAM collapsed: sum(P_new) <= 0 (likely zero overlap).')\n        P_j = P_new / s\n\n        # Update f_i\n        with warnings.catch_warnings():\n            warnings.simplefilter('ignore', category=RuntimeWarning)\n            Z_i = np.sum(P_j[None, :] * np.exp(-u_ij), axis=1)\n            f_i = -np.log(Z_i)\n\n        f_i -= f_i[0]\n\n        delta = float(np.max(np.abs(f_i - f_old)))\n        delta_hist.append(delta)\n        if delta < tol:\n            break\n\n    return P_j, f_i, np.array(delta_hist)\n\n# Reduced bias energies u_ij = beta*w_i(x_j)\nu_ij = np.zeros((num_windows, n_bins))\nfor i, x0 in enumerate(centers):\n    u_ij[i] = beta * w_i(bin_centers, x0)\n\nP_wham, f_wham, delta_hist = run_wham(N_ij, n_i, u_ij, max_iter=5000, tol=1e-10)\nprint('WHAM iterations:', len(delta_hist))\nprint('max |Δf| final:', delta_hist[-1])",
+      "output": "WHAM iterations: 2338\nmax |Δf| final: 9.970335668185726e-11"
+    },
+    {
+      "id": "code8",
+      "title": "Convert P_j to a PMF and compare with the binned true PMF",
+      "code": "# Convert WHAM bin probabilities to a PMF\nF_wham = - (1.0/beta) * np.log(P_wham)\nF_wham -= np.min(F_wham)\n\n# True PMF evaluated at bin centers (from the exact P_true on the grid)\nP_true_centers = np.interp(bin_centers, x_grid, P_true)\nP_true_centers /= np.sum(P_true_centers) * (bin_edges[1] - bin_edges[0])  # renormalize as density\n\nF_true_centers = - (1.0/beta) * np.log(P_true_centers)\nF_true_centers -= np.min(F_true_centers)\n\nplt.figure(figsize=(7, 4))\nplt.plot(bin_centers, F_true_centers, 'k--', lw=2, label='true PMF (binned)')\nplt.plot(bin_centers, F_wham, lw=2, label='WHAM PMF (reconstructed)')\nplt.xlabel('x')\nplt.ylabel('PMF (shifted)')\nplt.title('WHAM reconstruction quality')\n# plt.grid(True, alpha=0.3)\nplt.xlim(-2,2)\nplt.ylim(0,20)\nplt.legend()\nplt.tight_layout()\nplt.show()\n\nrmse = np.sqrt(np.mean((F_wham - F_true_centers)**2))\nprint(f'RMSE(PMF) over bins: {rmse:.4f} (in energy units)')",
+      "output": "<stdin>:2: RuntimeWarning: divide by zero encountered in log\n  F_wham = - (1.0/beta) * np.log(P_wham)\nRMSE(PMF) over bins: inf (in energy units)"
+    },
+    {
+      "id": "code9",
+      "title": "Plot the convergence trace",
+      "code": "plt.figure(figsize=(6.5, 4))\nplt.semilogy(delta_hist)\nplt.xlabel('iteration')\nplt.ylabel(r'max $|\\Delta f_i|$')\nplt.title('WHAM convergence')\nplt.grid(True, which='both', alpha=0.3)\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code10",
+      "title": "Window contribution fractions c_ij",
+      "code": "weights = n_i[:, None] * np.exp(f_wham[:, None] - u_ij)\nC = weights / np.sum(weights, axis=0, keepdims=True)\n\nplt.figure(figsize=(7, 4.8))\nplt.imshow(C, aspect='auto', origin='lower',\n           extent=[bin_centers[0], bin_centers[-1], 0, num_windows-1],\n           cmap='magma')\nplt.colorbar(label='window contribution fraction $c_{ij}$')\nplt.yticks(range(num_windows), [f'{i}' for i in range(num_windows)])\nplt.xlabel('x (bin center)')\nplt.ylabel('window index i')\nplt.title('Which window contributes where (WHAM stitching view)')\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    }
+  ]
+}

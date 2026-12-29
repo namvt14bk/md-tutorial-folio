@@ -1,0 +1,54 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 10 · A Survey of Water Models",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-10",
+  "htmlFile": "modules/10-water-models.html",
+  "pages": 14,
+  "volumePages": 230,
+  "pdfFile": "assets/books/md-10/book.pdf",
+  "outline": [
+    {
+      "title": "Module 10: A Survey of Water Models",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "A short history",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Rigid non-polarisable models",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab 10.1: Where are the charges? Water-model geometry explorer",
+      "page": 4,
+      "depth": 1
+    },
+    {
+      "title": "Flexible, polarisable and quantum",
+      "page": 6,
+      "depth": 0
+    },
+    {
+      "title": "Where parameters come from",
+      "page": 8,
+      "depth": 0
+    },
+    {
+      "title": "How good are they?",
+      "page": 9,
+      "depth": 0
+    },
+    {
+      "title": "Lab 10.2: Simulation versus experiment for rigid water models",
+      "page": 9,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": []
+}

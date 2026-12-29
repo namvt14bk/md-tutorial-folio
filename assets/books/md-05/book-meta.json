@@ -1,0 +1,116 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 5 · The Sampling Challenge",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-05",
+  "htmlFile": "modules/05-sampling.html",
+  "pages": 20,
+  "volumePages": 225,
+  "pdfFile": "assets/books/md-05/book.pdf",
+  "outline": [
+    {
+      "title": "Module 5: The Sampling Challenge",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Setup",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Lab 5.1: potential_dw(x, a, b) and its barrier",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "Timescales & rare events",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab 5.2: NVE in the double well: trapped, rare or frequent crossings",
+      "page": 4,
+      "depth": 1
+    },
+    {
+      "title": "Lab 5.3: Rare events: a thermostatted particle in the double well",
+      "page": 6,
+      "depth": 1
+    },
+    {
+      "title": "Collective variables",
+      "page": 8,
+      "depth": 0
+    },
+    {
+      "title": "Lab 5.4: Reading a trajectory through the CV x",
+      "page": 9,
+      "depth": 1
+    },
+    {
+      "title": "Free energy & the PMF",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Lab 5.5: Probability ↔ free energy, no sampling noise",
+      "page": 12,
+      "depth": 1
+    },
+    {
+      "title": "Lab 5.6: SHO: position histogram and PMF vs. analytical potential",
+      "page": 14,
+      "depth": 1
+    },
+    {
+      "title": "Lab 5.7: Double well: histogram and PMF at kBT = 0.4",
+      "page": 16,
+      "depth": 1
+    },
+    {
+      "title": "Lab 5.8: Ergodicity: short run vs. long run vs. exact Boltzmann",
+      "page": 18,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Imports and plotting style",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nimport warnings\n\nfrom md_tutorial.potentials import potential_sh, force_sh, potential_dw, force_dw\nfrom md_tutorial.integrators import velocity_verlet_langevin\n\nplt.style.use('seaborn-v0_8-darkgrid')\nplt.rcParams['figure.figsize'] = (6, 4)\nplt.rcParams['lines.linewidth'] = 2\n\nk_B = 1.0",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Potential parameters and the double-well barrier height",
+      "code": "# Potential and simulation parameters\nk_sh = 1.0           # Harmonic spring constant\na_dw = 1.0           # Double-well coefficient\nb_dw = 4.0           # Double-well coefficient\n\nminima_pos = np.sqrt(b_dw / (2 * a_dw))\nminima_val = potential_dw(minima_pos, a=a_dw, b=b_dw)\nbarrier_top_val = potential_dw(0, a=a_dw, b=b_dw)\nbarrier_height = barrier_top_val - minima_val\n\nprint(f\"Double-well barrier height: {barrier_height:.2f}\")",
+      "output": "Double-well barrier height: 4.00"
+    },
+    {
+      "id": "code3",
+      "title": "NVT Langevin simulation of the SHO (100,000 steps)",
+      "code": "# NVT Langevin Simulation Parameters for SHO PMF\nmass = 1.0\ndt = 0.01\ngamma = 1.0          # Friction coefficient\ntarget_temp_sho = 1.0  # Target temperature (kB=1)\nn_steps_sho_pmf = 100000 # Longer simulation for better sampling\nrecord_stride = 10     # Record position every 'record_stride' steps\n\n# Arrays to store NVT results (only need positions for PMF)\nn_recorded_steps = n_steps_sho_pmf // record_stride\npositions_nvt_sho = np.zeros(n_recorded_steps)\n\n# Initial conditions\nx_curr = 0.0 # Start at bottom\nv_curr = np.sqrt(target_temp_sho * k_B / mass) # Start with typical velocity\n\n# --- NVT Langevin Simulation Loop (SHO) ---\nprint(f\"Starting NVT (Langevin) SHO simulation for PMF ({n_steps_sho_pmf} steps)...\")\nrecord_index = 0\nfor i in range(n_steps_sho_pmf):\n    x_curr, v_curr = velocity_verlet_langevin(\n        x_curr, v_curr, mass, dt, gamma, target_temp_sho,\n        force_sh, k=k_sh\n    )\n    # Record position at specified stride\n    if i % record_stride == 0:\n        if record_index < n_recorded_steps:\n            positions_nvt_sho[record_index] = x_curr\n            record_index += 1\n\nprint(f\"NVT (Langevin) SHO Simulation finished. Recorded {record_index} positions.\")",
+      "output": "Starting NVT (Langevin) SHO simulation for PMF (100000 steps)...\nNVT (Langevin) SHO Simulation finished. Recorded 10000 positions."
+    },
+    {
+      "id": "code4",
+      "title": "Histogram → PMF, compared with the analytical potential",
+      "code": "# Calculate Histogram\nn_bins = 50 # Number of bins for the histogram\nhist_sho, bin_edges_sho = np.histogram(positions_nvt_sho, bins=n_bins, density=True)\n# 'density=True' normalizes histogram so the area integrates to 1 (approximates PDF)\n\n# Get bin centers\nbin_centers_sho = 0.5 * (bin_edges_sho[1:] + bin_edges_sho[:-1])\n\n# Calculate PMF: F(x) = -kB * T * ln(P(x))\n# Avoid log(0) for empty bins by adding a small epsilon or filtering\npmf_sho = np.full_like(hist_sho, np.inf) # Initialize with infinity\nnon_zero_mask = hist_sho > 1e-9 # Mask for bins with non-negligible probability\nwith warnings.catch_warnings(): # Suppress log(0) warnings safely\n    warnings.simplefilter(\"ignore\", category=RuntimeWarning)\n    pmf_sho[non_zero_mask] = -k_B * target_temp_sho * np.log(hist_sho[non_zero_mask])\n\n# Shift PMF so its minimum is at zero for easier comparison\npmf_sho -= np.min(pmf_sho[np.isfinite(pmf_sho)]) # Subtract minimum finite value\n\n# Calculate analytical potential for comparison\nanalytical_potential_sho = potential_sh(bin_centers_sho, k=k_sh)\nanalytical_potential_sho -= np.min(analytical_potential_sho) # Shift minimum to zero\n\n# --- Plot Histogram and PMF (SHO) ---\nfig, axes = plt.subplots(1, 2, figsize=(14, 6))\n\n# Plot Histogram\naxes[0].hist(positions_nvt_sho, bins=n_bins, density=True, label='Position Histogram', alpha=0.7)\naxes[0].set_xlabel(\"Position (x)\")\naxes[0].set_ylabel(\"Probability Density P(x)\")\naxes[0].set_title(\"SHO Position Distribution (NVT)\")\naxes[0].grid(True)\n\n# Plot PMF vs Analytical Potential\naxes[1].plot(bin_centers_sho, pmf_sho, 'o-', label=\"PMF from Simulation\", markersize=5)\naxes[1].plot(bin_centers_sho, analytical_potential_sho, '--', label=\"Analytical Potential V(x)\", color='red')\naxes[1].set_xlabel(\"Position (x)\")\naxes[1].set_ylabel(\"Free Energy / Potential (shifted)\")\naxes[1].set_title(\"SHO: Calculated PMF vs Analytical Potential\")\naxes[1].set_ylim(-1, barrier_height * 1.5 if barrier_height > 0 else 5) # Adjust ylim based on expected energy range\naxes[1].legend()\naxes[1].grid(True)\n\nplt.tight_layout()\nplt.show()\n\nprint(\"SHO PMF calculation and plotting complete.\")",
+      "output": "SHO PMF calculation and plotting complete."
+    },
+    {
+      "id": "code5",
+      "title": "NVT Langevin simulation of the double well (200,000 steps)",
+      "code": "# NVT Langevin Simulation Parameters for DW PMF\nmass = 1.0\ndt = 0.01\ngamma = 1.0          # Friction coefficient\n# Choose temperature carefully: Try T ~ barrier height first\ntarget_temp_dw = barrier_height * 0.1 # e.g., 10% of barrier height (kB=1)\nn_steps_dw_pmf = 200000 # Longer simulation needed for DW\nrecord_stride = 10     # Record position every 'record_stride' steps\n\nprint(f\"Target Temperature for DW: {target_temp_dw:.2f} (Barrier Height: {barrier_height:.2f})\")\n\n# Arrays to store NVT results\nn_recorded_steps_dw = n_steps_dw_pmf // record_stride\npositions_nvt_dw = np.zeros(n_recorded_steps_dw)\n\n# Initial conditions (start in one well)\nx_curr = -minima_pos # Start at the left minimum\nv_curr = 0.0         # Start at rest\n\n# --- NVT Langevin Simulation Loop (DW) ---\nprint(f\"Starting NVT (Langevin) DW simulation for PMF ({n_steps_dw_pmf} steps)...\")\nrecord_index = 0\nfor i in range(n_steps_dw_pmf):\n    x_curr, v_curr = velocity_verlet_langevin(\n        x_curr, v_curr, mass, dt, gamma, target_temp_dw,\n        force_dw, a=a_dw, b=b_dw\n    )\n    # Record position at specified stride\n    if i % record_stride == 0:\n        if record_index < n_recorded_steps_dw:\n            positions_nvt_dw[record_index] = x_curr\n            record_index += 1\n\nprint(f\"NVT (Langevin) DW Simulation finished. Recorded {record_index} positions.\")",
+      "output": "Target Temperature for DW: 0.40 (Barrier Height: 4.00)\nStarting NVT (Langevin) DW simulation for PMF (200000 steps)...\nNVT (Langevin) DW Simulation finished. Recorded 20000 positions."
+    },
+    {
+      "id": "code6",
+      "title": "Histogram → PMF for the double well",
+      "code": "# Calculate Histogram\nn_bins = 50 # Number of bins for the histogram\nhist_dw, bin_edges_dw = np.histogram(positions_nvt_dw, bins=n_bins, range=(-2.5, 2.5), density=True) # Ensure range covers both wells\n\n# Get bin centers\nbin_centers_dw = 0.5 * (bin_edges_dw[1:] + bin_edges_dw[:-1])\n\n# Calculate PMF: F(x) = -kB * T * ln(P(x))\npmf_dw = np.full_like(hist_dw, np.inf) # Initialize with infinity\nnon_zero_mask_dw = hist_dw > 1e-9 # Mask for bins with non-negligible probability\nwith warnings.catch_warnings(): # Suppress log(0) warnings safely\n    warnings.simplefilter(\"ignore\", category=RuntimeWarning)\n    pmf_dw[non_zero_mask_dw] = -k_B * target_temp_dw * np.log(hist_dw[non_zero_mask_dw])\n\n# Shift PMF so its minimum is at zero\nmin_pmf_val = np.min(pmf_dw[np.isfinite(pmf_dw)])\nif np.isfinite(min_pmf_val):\n    pmf_dw -= min_pmf_val\nelse:\n    print(\"Warning: Could not find finite minimum PMF value. PMF might be empty.\")\n\n\n# Calculate analytical potential for comparison\nanalytical_potential_dw = potential_dw(bin_centers_dw, a=a_dw, b=b_dw)\nanalytical_potential_dw -= minima_val # Shift minimum to zero\n\n# --- Plot Histogram and PMF (DW) ---\nfig, axes = plt.subplots(1, 2, figsize=(14, 6))\n\n# Plot Histogram\naxes[0].hist(positions_nvt_dw, bins=n_bins, range=(-2.5, 2.5), density=True, label='Position Histogram', alpha=0.7)\naxes[0].set_xlabel(\"Position (x)\")\naxes[0].set_ylabel(\"Probability Density P(x)\")\naxes[0].set_title(f\"DW Position Distribution (NVT, T={target_temp_dw:.1f})\")\naxes[0].grid(True)\n\n# Plot PMF vs Analytical Potential\naxes[1].plot(bin_centers_dw, pmf_dw, 'o-', label=\"PMF from Simulation\", markersize=5)\naxes[1].plot(bin_centers_dw, analytical_potential_dw, '--', label=\"Analytical Potential V(x)\", color='red')\naxes[1].set_xlabel(\"Position (x)\")\naxes[1].set_ylabel(\"Free Energy / Potential (shifted)\")\naxes[1].set_title(f\"DW: Calculated PMF vs Analytical Potential (T={target_temp_dw:.1f})\")\naxes[1].set_ylim(-1, barrier_height * 1.5 if barrier_height > 0 else 5) # Adjust ylim\naxes[1].legend()\naxes[1].grid(True)\n\nplt.tight_layout()\nplt.show()\n\nprint(\"DW PMF calculation and plotting complete.\")",
+      "output": "DW PMF calculation and plotting complete."
+    }
+  ]
+}

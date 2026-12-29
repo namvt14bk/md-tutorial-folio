@@ -1,0 +1,138 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 4 · Simulating One-Dimensional Systems",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-04",
+  "htmlFile": "modules/04-1d-simulations.html",
+  "pages": 18,
+  "volumePages": 224,
+  "pdfFile": "assets/books/md-04/book.pdf",
+  "outline": [
+    {
+      "title": "Module 4: Simulating One-Dimensional Systems",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Harmonic oscillator (NVE)",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Lab 4.1: NVE simple harmonic oscillator",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Langevin thermostat (NVT)",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Lab 4.2: NVT (Langevin) simple harmonic oscillator",
+      "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "Double-well potential",
+      "page": 12,
+      "depth": 0
+    },
+    {
+      "title": "Lab 4.3: Double-well potential V(x) = a x⁴ − b x²",
+      "page": 13,
+      "depth": 1
+    },
+    {
+      "title": "Lab 4.4: NVE double well: does the particle cross?",
+      "page": 15,
+      "depth": 1
+    },
+    {
+      "title": "Lab 4.5: Langevin double well: barrier hopping vs temperature",
+      "page": 17,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Import NumPy and Matplotlib, set the plotting style",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\n# Plotting style configuration (optional)\nplt.style.use('seaborn-v0_8-darkgrid')\nplt.rcParams['figure.figsize'] = (6,4) # Default figure size\nplt.rcParams['lines.linewidth'] = 2",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Import the SHO potential and force",
+      "code": "from md_tutorial.potentials import potential_sh, force_sh",
+      "output": ""
+    },
+    {
+      "id": "code3",
+      "title": "Import the Velocity Verlet step",
+      "code": "from md_tutorial.integrators import velocity_verlet_step",
+      "output": ""
+    },
+    {
+      "id": "code4",
+      "title": "Python code 4",
+      "code": "def potential_sh(x, k):\n    return 0.5 * k * x**2\n\ndef force_sh(x, k):\n    return -k * x\n\ndef velocity_verlet_step(x_curr, v_curr, mass, dt, force_func, **force_args):\n    f_curr = force_func(x_curr, **force_args)\n    a_curr = f_curr / mass\n\n    v_half = v_curr + 0.5 * a_curr * dt     # 1. half-step velocity\n    x_new = x_curr + v_half * dt            # 2. full-step position\n\n    f_new = force_func(x_new, **force_args) # 3. new force at x(t + dt)\n    a_new = f_new / mass\n\n    v_new = v_half + 0.5 * a_new * dt       # 4. second half-step velocity\n    return x_new, v_new",
+      "output": ""
+    },
+    {
+      "id": "code5",
+      "title": "Simulation parameters and initial conditions",
+      "code": "# Simulation parameters\nmass = 1.0      # Mass of the particle (arbitrary units)\nk_sh = 1.0      # Spring constant for SHO (arbitrary units)\ndt = 0.01       # Time step (smaller is generally more accurate but slower)\nn_steps = 5000  # Total number of simulation steps\ntotal_time = dt * n_steps\n\n# Initial conditions\nx0 = 1.0        # Initial position\nv0 = 0.0        # Initial velocity\n\nprint(f\"Total simulation time: {total_time:.2f}\")",
+      "output": "Total simulation time: 50.00"
+    },
+    {
+      "id": "code6",
+      "title": "Solution: the NVE simulation loop",
+      "code": "# --- NVE Simulation Loop ---\n\n# Arrays to store results\ntimes = np.zeros(n_steps)\npositions = np.zeros(n_steps)\nvelocities = np.zeros(n_steps)\nkinetic_energies = np.zeros(n_steps)\npotential_energies = np.zeros(n_steps)\ntotal_energies = np.zeros(n_steps)\n\n# Set initial values\npositions[0] = x0\nvelocities[0] = v0\n\n# Calculate initial energies\nkinetic_energies[0] = 0.5 * mass * velocities[0]**2\npotential_energies[0] = potential_sh(positions[0], k=k_sh)\ntotal_energies[0] = kinetic_energies[0] + potential_energies[0]\n\n# Run the simulation loop\nfor i in range(n_steps - 1):\n    # Perform one Verlet step\n    x_new, v_new = velocity_verlet_step(\n        positions[i], velocities[i], mass, dt, force_sh, k=k_sh\n    )\n\n    # Store new values\n    positions[i+1] = x_new\n    velocities[i+1] = v_new\n    times[i+1] = times[i] + dt\n\n    # Calculate and store energies for the new state\n    kinetic_energies[i+1] = 0.5 * mass * v_new**2\n    potential_energies[i+1] = potential_sh(x_new, k=k_sh)\n    total_energies[i+1] = kinetic_energies[i+1] + potential_energies[i+1]\n\nprint(\"NVE Simulation finished.\")",
+      "output": "NVE Simulation finished."
+    },
+    {
+      "id": "code7",
+      "title": "Plot NVE results: position, velocity, phase space, energies",
+      "code": "# --- Plotting NVE Results ---\n\n# 1. Position vs Time\nplt.figure()\nplt.plot(times, positions)\nplt.xlabel(\"Time\")\nplt.ylabel(\"Position\")\nplt.title(\"NVE Simple Harmonic Oscillator: Position vs Time\")\nplt.grid(False)\nplt.show()\n\n# 2. Velocity vs Time\nplt.figure()\nplt.plot(times, velocities)\nplt.xlabel(\"Time\")\nplt.ylabel(\"Velocity\")\nplt.title(\"NVE Simple Harmonic Oscillator: Velocity vs Time\")\nplt.grid(False)\nplt.show()\n\n# 3. Phase Space (Velocity vs Position)\nplt.figure()\nplt.plot(positions, velocities)\nplt.xlabel(\"Position\")\nplt.ylabel(\"Velocity\")\nplt.title(\"NVE Simple Harmonic Oscillator: Phase Space\")\nplt.axis('equal') # Make aspect ratio equal\nplt.grid(False)\nplt.show()\n\n# 4. Energies vs Time\nplt.figure()\nplt.plot(times, kinetic_energies, label=\"Kinetic Energy\")\nplt.plot(times, potential_energies, label=\"Potential Energy\")\nplt.plot(times, total_energies, label=\"Total Energy\", linestyle='--')\nplt.xlabel(\"Time\")\nplt.ylabel(\"Energy\")\nplt.title(\"NVE Simple Harmonic Oscillator: Energy Conservation\")\nplt.legend()\nplt.grid(False)\n# Optional: Zoom in on total energy to see fluctuations\n# energy_fluctuation = total_energies - total_energies[0]\n# plt.figure()\n# plt.plot(times, energy_fluctuation)\n# plt.title(\"Total Energy Fluctuation\")\n# plt.xlabel(\"Time\"); plt.ylabel(\"Delta E\")\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code8",
+      "title": "Instantaneous temperature and the Langevin (BAOAB) integrator",
+      "code": "# Assume Boltzmann constant k_B = 1 for simplicity in reduced units\nk_B = 1.0\n\ndef calculate_temperature_1d(velocity, mass):\n  \"\"\"Calculates instantaneous temperature for a 1D particle (kB=1).\"\"\"\n  if mass <= 0:\n      return 0.0 # Avoid division by zero if mass is invalid\n  kinetic_energy = 0.5 * mass * velocity**2\n  # For 1D, N_df = 1. KE = 0.5 * N_df * kB * T => T = 2 * KE / (N_df * kB)\n  temperature = 2.0 * kinetic_energy / (1.0 * k_B)\n  return temperature\n\nfrom md_tutorial.integrators import velocity_verlet_langevin as Velocity_verlet_langevin",
+      "output": ""
+    },
+    {
+      "id": "code9",
+      "title": "Solution: the NVT Langevin simulation loop",
+      "code": "# NVT Langevin Simulation Parameters\ntarget_temp_lgv = 5.0  # Target temperature (in energy units, kB=1)\ngamma = 3.0          # Friction coefficient (adjust to see effect)\n\n# Arrays to store NVT results\ntimes_nvt = np.zeros(n_steps)\npositions_nvt = np.zeros(n_steps)\nvelocities_nvt = np.zeros(n_steps)\nkinetic_energies_nvt = np.zeros(n_steps)\npotential_energies_nvt = np.zeros(n_steps)\ntotal_energies_nvt = np.zeros(n_steps) # Note: Total E is NOT conserved in NVT\ntemperatures_nvt = np.zeros(n_steps) # Store temperature\n\n# Set initial values\nx0_nvt = 1.0\nv0_nvt = 0.0 # Can start at rest, Langevin will add energy\npositions_nvt[0] = x0_nvt\nvelocities_nvt[0] = v0_nvt\n\n# Calculate initial energies and temperature\nkinetic_energies_nvt[0] = 0.5 * mass * velocities_nvt[0]**2\npotential_energies_nvt[0] = potential_sh(positions_nvt[0], k=k_sh)\ntotal_energies_nvt[0] = kinetic_energies_nvt[0] + potential_energies_nvt[0]\ntemperatures_nvt[0] = calculate_temperature_1d(velocities_nvt[0], mass)\n\n\n# --- NVT Langevin Simulation Loop ---\nprint(f\"Starting NVT (Langevin) simulation with Target T = {target_temp_lgv}, gamma = {gamma}\")\n\nfor i in range(n_steps - 1):\n    # Perform one Langevin BAOAB step\n    x_new, v_new = Velocity_verlet_langevin(\n        positions_nvt[i], velocities_nvt[i], mass, dt, gamma, target_temp_lgv,\n        force_sh, k=k_sh\n    )\n\n    # Store new values\n    positions_nvt[i+1] = x_new\n    velocities_nvt[i+1] = v_new\n    times_nvt[i+1] = times_nvt[i] + dt\n\n    # Calculate and store energies and temperature using the new state\n    kinetic_energies_nvt[i+1] = 0.5 * mass * v_new**2\n    potential_energies_nvt[i+1] = potential_sh(x_new, k=k_sh) # Potential depends on position\n    total_energies_nvt[i+1] = kinetic_energies_nvt[i+1] + potential_energies_nvt[i+1]\n    temperatures_nvt[i+1] = calculate_temperature_1d(v_new, mass)\n\nprint(\"NVT (Langevin) Simulation finished.\")",
+      "output": "Starting NVT (Langevin) simulation with Target T = 5.0, gamma = 3.0\nNVT (Langevin) Simulation finished."
+    },
+    {
+      "id": "code10",
+      "title": "Plot NVT results: temperature, total energy, phase space",
+      "code": "# --- Plotting NVT (Langevin) Results ---\n\n# 1. Temperature vs Time\nplt.figure()\nplt.plot(times_nvt, temperatures_nvt, label=\"Instantaneous Temperature\", alpha=0.7)\nplt.axhline(target_temp_lgv, color='r', linestyle='--', label=f\"Target Temperature ({target_temp_lgv})\")\nplt.xlabel(\"Time\")\nplt.ylabel(\"Temperature (kB=1)\")\nplt.title(f\"NVT (Langevin) SHO: Temperature (gamma={gamma})\")\nplt.legend()\nplt.grid(False)\n# Optional: Add running average\nwindow_size = 100\nif n_steps > window_size:\n    temp_avg = np.convolve(temperatures_nvt, np.ones(window_size)/window_size, mode='valid')\n    plt.plot(times_nvt[window_size-1:], temp_avg, label=f'Running Avg (w={window_size})', color='orange')\n    plt.legend()\nplt.show()\n\n# 2. Total Energy vs Time\nplt.figure()\nplt.plot(times_nvt, total_energies_nvt, label=\"Total Energy (NVT - Langevin)\")\n# plt.plot(times, total_energies, label=\"Total Energy (NVE)\", linestyle=':') # Comparison\nplt.xlabel(\"Time\")\nplt.ylabel(\"Energy\")\nplt.title(f\"NVT (Langevin) SHO: Total Energy (gamma={gamma})\")\nplt.legend()\nplt.grid(False)\nplt.show()\n\n# 3. Phase Space (Velocity vs Position) - NVT Langevin\nplt.figure()\nplt.plot(positions_nvt, velocities_nvt, '.', markersize=1, alpha=0.3, label=f'NVT (Langevin, T={target_temp_lgv}, gamma={gamma})')\n# Compare with NVE\nplt.plot(positions, velocities, label='NVE', linestyle='-', alpha=0.6)\nplt.xlabel(\"Position\")\nplt.ylabel(\"Velocity\")\nplt.title(\"NVT (Langevin) vs NVE SHO: Phase Space\")\nplt.axis('equal')\nplt.legend()\nplt.grid(False)\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code11",
+      "title": "Double-well minima, barrier height, and a plot of V(x)",
+      "code": "from md_tutorial.potentials import potential_dw, force_dw\n\na_dw = 1.0\nb_dw = 4.0\n\n# Calculate minima and barrier height for reference\nminima_pos = np.sqrt(b_dw / (2 * a_dw))\nminima_val = potential_dw(minima_pos, a=a_dw, b=b_dw)\nbarrier_top_val = potential_dw(0, a=a_dw, b=b_dw)\nbarrier_height = barrier_top_val - minima_val # Relative height\n\nprint(f\"Double-well minima at: +/- {minima_pos:.2f} (Value: {minima_val:.2f})\")\nprint(f\"Barrier top at x=0 (Value: {barrier_top_val:.2f})\")\nprint(f\"Barrier height (relative to minima): {barrier_height:.2f}\")\n\n\n# Plot the potential to visualize\nx_plot = np.linspace(-2.5, 2.5, 200)\nv_plot = potential_dw(x_plot, a=a_dw, b=b_dw)\nplt.figure()\nplt.plot(x_plot, v_plot)\nplt.xlabel(\"Position (x)\")\nplt.ylabel(\"Potential Energy V(x)\")\nplt.title(\"Double-Well Potential\")\nplt.ylim(minima_val - 1, barrier_height + 1) # Adjust ylim for better view\nplt.axhline(0, color='grey', linestyle='--', linewidth=0.8)\nplt.axvline(-minima_pos, color='r', linestyle=':', label=f'Minima (-{minima_pos:.2f})')\nplt.axvline(minima_pos, color='r', linestyle=':', label=f'Minima (+{minima_pos:.2f})')\nplt.axhline(barrier_top_val, color='g', linestyle=':', label='Barrier Top')\nplt.axhline(minima_val, color='b', linestyle=':', label='Minima Bottom')\nplt.legend()\nplt.grid(False)\nplt.show()",
+      "output": "Double-well minima at: +/- 1.41 (Value: -4.00)\nBarrier top at x=0 (Value: 0.00)\nBarrier height (relative to minima): 4.00"
+    },
+    {
+      "id": "code12",
+      "title": "Solution: the NVE double-well simulation",
+      "code": "# --- NVE Double-Well Simulation ---\n\n# Initial conditions for Double Well (start near left minimum)\nx0_dw = -minima_pos + 0.1 # Start slightly offset from the minimum\nv0_dw = 0.5               # Give it some initial velocity/energy\n\n# Calculate initial energy - HOW DOES THIS COMPARE TO THE BARRIER HEIGHT?\ninitial_pe_dw = potential_dw(x0_dw, a=a_dw, b=b_dw)\ninitial_ke_dw = 0.5 * mass * v0_dw**2\ninitial_total_energy_dw = initial_pe_dw + initial_ke_dw\nprint(f\"Initial position: {x0_dw:.2f}\")\nprint(f\"Initial velocity: {v0_dw:.2f}\")\nprint(f\"Initial Total Energy: {initial_total_energy_dw:.2f}\")\nprint(f\"Barrier Height (relative to minima): {barrier_height:.2f}\")\nprint(f\"Energy relative to barrier top: {initial_total_energy_dw - barrier_top_val:.2f}\")\n\n\n# Arrays to store results\nn_steps_dw = 10000 # May need more steps to see transitions if energy is low\ntimes_dw = np.zeros(n_steps_dw)\npositions_dw = np.zeros(n_steps_dw)\nvelocities_dw = np.zeros(n_steps_dw)\nkinetic_energies_dw = np.zeros(n_steps_dw)\npotential_energies_dw = np.zeros(n_steps_dw)\ntotal_energies_dw = np.zeros(n_steps_dw)\n\n# Set initial values\npositions_dw[0] = x0_dw\nvelocities_dw[0] = v0_dw\nkinetic_energies_dw[0] = initial_ke_dw\npotential_energies_dw[0] = initial_pe_dw\ntotal_energies_dw[0] = initial_total_energy_dw\n\n# Run the simulation loop (NVE using Velocity Verlet)\nfor i in range(n_steps_dw - 1):\n    # Perform one Verlet step using the double-well force\n    x_new, v_new = velocity_verlet_step(\n        positions_dw[i], velocities_dw[i], mass, dt, force_dw, a=a_dw, b=b_dw\n    )\n\n    # Store new values\n    positions_dw[i+1] = x_new\n    velocities_dw[i+1] = v_new\n    times_dw[i+1] = times_dw[i] + dt\n\n    # Calculate and store energies\n    kinetic_energies_dw[i+1] = 0.5 * mass * v_new**2\n    potential_energies_dw[i+1] = potential_dw(x_new, a=a_dw, b=b_dw)\n    total_energies_dw[i+1] = kinetic_energies_dw[i+1] + potential_energies_dw[i+1]\n\nprint(\"NVE Double-Well Simulation finished.\")",
+      "output": "Initial position: -1.31\nInitial velocity: 0.50\nInitial Total Energy: -3.80\nBarrier Height (relative to minima): 4.00\nEnergy relative to barrier top: -3.80\nNVE Double-Well Simulation finished."
+    },
+    {
+      "id": "code13",
+      "title": "Plot double-well NVE results: position, phase space, energies",
+      "code": "# --- Plotting Double-Well NVE Results ---\n\n# 1. Position vs Time\nplt.figure()\nplt.plot(times_dw, positions_dw)\nplt.xlabel(\"Time\")\nplt.ylabel(\"Position\")\nplt.title(f\"NVE Double-Well: Position vs Time (Initial E = {initial_total_energy_dw:.2f})\")\nplt.axhline(-minima_pos, color='r', linestyle=':', linewidth=0.8, label='Minima')\nplt.axhline(minima_pos, color='r', linestyle=':', linewidth=0.8)\nplt.legend()\nplt.grid(False)\nplt.show()\n\n# 2. Phase Space (Velocity vs Position)\nplt.figure()\nplt.plot(positions_dw, velocities_dw, '.', markersize=1, alpha=0.5) # Use dots for dense trajectory\nplt.xlabel(\"Position\")\nplt.ylabel(\"Velocity\")\nplt.title(f\"NVE Double-Well: Phase Space (Initial E = {initial_total_energy_dw:.2f})\")\nplt.grid(False)\nplt.show()\n\n# 3. Energies vs Time\nplt.figure()\nplt.plot(times_dw, kinetic_energies_dw, label=\"Kinetic Energy\")\nplt.plot(times_dw, potential_energies_dw, label=\"Potential Energy\")\nplt.plot(times_dw, total_energies_dw, label=\"Total Energy\", linestyle='--')\nplt.xlabel(\"Time\")\nplt.ylabel(\"Energy\")\nplt.title(f\"NVE Double-Well: Energy Conservation (Initial E = {initial_total_energy_dw:.2f})\")\nplt.legend()\nplt.grid(False)\n# Optional: Plot energy relative to barrier top\nplt.axhline(barrier_top_val, color='g', linestyle=':', label='Barrier Top E')\nplt.legend()\nplt.show()",
+      "output": ""
+    }
+  ]
+}

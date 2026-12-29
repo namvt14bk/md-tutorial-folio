@@ -1,0 +1,104 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Supplement S1 · Choosing Good Collective Variables",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-s1",
+  "htmlFile": "modules/s1-choosing-cvs.html",
+  "pages": 16,
+  "volumePages": 236,
+  "pdfFile": "assets/books/md-s1/book.pdf",
+  "outline": [
+    {
+      "title": "Supplement S1: Choosing Good Collective Variables",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "The dimensionality problem",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "A 2D system",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab S1.1: 2D Potential of Mean Force F(q₁, q₂)",
+      "page": 4,
+      "depth": 1
+    },
+    {
+      "title": "Lab S1.2: 3D Surface of the 2D PMF",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Projecting onto 1D CVs",
+      "page": 6,
+      "depth": 0
+    },
+    {
+      "title": "Lab S1.3: 1D PMFs along q₁ and q₂: projection vs. slice",
+      "page": 7,
+      "depth": 1
+    },
+    {
+      "title": "Lab S1.4: Comparison of Barrier Heights for Candidate CVs",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Good vs bad CVs",
+      "page": 9,
+      "depth": 0
+    },
+    {
+      "title": "Lab S1.5: Rotate the CV: when does the barrier appear?",
+      "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "What makes a good CV?",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Choosing CVs in practice",
+      "page": 13,
+      "depth": 0
+    },
+    {
+      "title": "Lab S1.6: 2D Langevin trajectory projected onto a CV",
+      "page": 14,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Build the synthetic 2D PMF and plot it as a contour map",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.stats import multivariate_normal\n\n# --- Configuration for the 2D PMF ---\n# Define the means (centers) of the two basins\nmean1 = [-2, 0]\nmean2 = [2, 0.5] # Slightly offset in y for a bit more complexity\n\n# Define the covariance matrices (spread and orientation)\n# Making them slightly elliptical and differently oriented\ncov1 = [[1.0, 0.5], [0.5, 0.8]]\ncov2 = [[1.2, -0.3], [-0.3, 0.7]]\n\n# Amplitudes of the Gaussians (can be adjusted)\namp1 = 1.0\namp2 = 0.8\n\n# Create a grid of points\nx_coords = np.linspace(-5, 5, 100)\ny_coords = np.linspace(-3, 4, 100)\nX, Y = np.meshgrid(x_coords, y_coords)\npos = np.dstack((X, Y))\n\n# Create the multivariate Gaussian distributions\nrv1 = multivariate_normal(mean1, cov1)\nrv2 = multivariate_normal(mean2, cov2)\n\n# Calculate the probability distribution P(x,y)\n# This is a sum of two Gaussians, representing two populated states\nP_xy = amp1 * rv1.pdf(pos) + amp2 * rv2.pdf(pos)\n\n# Calculate the PMF F(x,y) = -log(P(x,y))\n# Adding a small epsilon to avoid log(0) if P_xy can be zero\nepsilon = 1e-10\nF_xy = -np.log(P_xy + epsilon)\n\n# Normalize PMF to have a minimum of 0 for easier visualization\nF_xy = F_xy - np.min(F_xy)\n\n# --- Plotting the 2D PMF ---\nplt.figure(figsize=(8, 6))\ncontour = plt.contourf(X, Y, F_xy, levels=20, cmap='viridis_r') # '_r' reverses the colormap\nplt.colorbar(contour, label='Free Energy (arbitrary units)')\nplt.title('2D Potential of Mean Force (PMF): $F(x, y)$')\nplt.xlabel('Collective Variable $q_1$ (e.g., x-coordinate)')\nplt.ylabel('Collective Variable $q_2$ (e.g., y-coordinate)')\nplt.scatter([mean1[0], mean2[0]], [mean1[1], mean2[1]], color='red', s=100, edgecolor='black', label='Basin Centers')\nplt.legend()\nplt.grid(True, linestyle='--', alpha=0.7)\nplt.axhline(0, color='black', linewidth=0.5)\nplt.axvline(0, color='black', linewidth=0.5)\nplt.show()\n\nprint(f\"Shape of X: {X.shape}\")\nprint(f\"Shape of Y: {Y.shape}\")\nprint(f\"Shape of F_xy: {F_xy.shape}\")\nprint(f\"Min F_xy: {np.min(F_xy)}, Max F_xy: {np.max(F_xy)}\")",
+      "output": "Shape of X: (100, 100)\nShape of Y: (100, 100)\nShape of F_xy: (100, 100)\nMin F_xy: 0.0, Max F_xy: 21.326964502688934"
+    },
+    {
+      "id": "code2",
+      "title": "3D surface of the 2D PMF",
+      "code": "from mpl_toolkits.mplot3d import Axes3D\n\nfig = plt.figure(figsize=(8, 6))\nax = fig.add_subplot(111, projection='3d')\nax.plot_surface(X, Y, F_xy, cmap='viridis', edgecolor='none')\nax.set_title('3D Surface of the 2D PMF')\nax.set_xlabel('$q_1$')\nax.set_ylabel('$q_2$')\nax.set_zlabel('Free Energy (a.u.)')\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code3",
+      "title": "1D PMFs by projection, and direct slices for comparison",
+      "code": "# --- Calculate 1D PMFs by integrating (summing) P_xy ---\n\n# P(q1) = sum over q2 of P(q1, q2)\n# Remember P_xy has shape (len(y_coords), len(x_coords)) because of meshgrid output\n# So, to sum over y_coords (q2), we sum along axis 0\nP_q1 = np.sum(P_xy, axis=0) * (y_coords[1] - y_coords[0]) # Multiply by dy for integral approximation\nF_q1 = -np.log(P_q1 + epsilon) # epsilon defined in previous cell\nF_q1 = F_q1 - np.min(F_q1) # Normalize\n\n# P(q2) = sum over q1 of P(q1, q2)\n# To sum over x_coords (q1), we sum along axis 1\nP_q2 = np.sum(P_xy, axis=1) * (x_coords[1] - x_coords[0]) # Multiply by dx for integral approximation\nF_q2 = -np.log(P_q2 + epsilon)\nF_q2 = F_q2 - np.min(F_q2) # Normalize\n\n# --- Plotting the 1D PMFs ---\nfig, axs = plt.subplots(2, 1, figsize=(8,6), sharex=False)\n\n# Plot F(q1)\naxs[0].plot(x_coords, F_q1, linewidth=2, color='dodgerblue')\naxs[0].set_title('1D PMF along $q_1$ (x-coordinate)')\naxs[0].set_xlabel('$q_1$ (x-coordinate)')\naxs[0].set_ylabel('Free Energy (a.u.)')\naxs[0].grid(True, linestyle='--', alpha=0.7)\naxs[0].fill_between(x_coords, F_q1, alpha=0.2, color='dodgerblue')\n\n# Plot F(q2)\naxs[1].plot(y_coords, F_q2, linewidth=2, color='orangered')\naxs[1].set_title('1D PMF along $q_2$ (y-coordinate)')\naxs[1].set_xlabel('$q_2$ (y-coordinate)')\naxs[1].set_ylabel('Free Energy (a.u.)')\naxs[1].grid(True, linestyle='--', alpha=0.7)\naxs[1].fill_between(y_coords, F_q2, alpha=0.2, color='orangered')\n\nplt.tight_layout()\nplt.show()\n\n# --- Alternative: Taking a direct slice (less rigorous but illustrative) ---\n# For example, a slice along x_coords at y_coords=0 (or closest y_coords to 0)\ny_slice_idx = np.argmin(np.abs(y_coords - 0))\nF_slice_q1_at_y0 = F_xy[y_slice_idx, :]\nF_slice_q1_at_y0 = F_slice_q1_at_y0 - np.min(F_slice_q1_at_y0)\n\n# A slice along y_coords at x_coords=0 (or closest x_coords to 0)\nx_slice_idx = np.argmin(np.abs(x_coords - 0))\nF_slice_q2_at_x0 = F_xy[:, x_slice_idx]\nF_slice_q2_at_x0 = F_slice_q2_at_x0 - np.min(F_slice_q2_at_x0)\n\nfig, axs_slice = plt.subplots(2, 1, figsize=(8, 6), sharex=False)\n\naxs_slice[0].plot(x_coords, F_slice_q1_at_y0, linewidth=2, color='darkgreen', label=f'Slice at $q_2 \\\\approx {y_coords[y_slice_idx]:.2f}$')\naxs_slice[0].set_title('1D PMF slice along $q_1$ (at a fixed $q_2$)')\naxs_slice[0].set_xlabel('$q_1$ (x-coordinate)')\naxs_slice[0].set_ylabel('Free Energy (a.u.)')\naxs_slice[0].grid(True, linestyle='--', alpha=0.7)\naxs_slice[0].legend()\n\naxs_slice[1].plot(y_coords, F_slice_q2_at_x0, linewidth=2, color='purple', label=f'Slice at $q_1 \\\\approx {x_coords[x_slice_idx]:.2f}$')\naxs_slice[1].set_title('1D PMF slice along $q_2$ (at a fixed $q_1$)')\naxs_slice[1].set_xlabel('$q_2$ (y-coordinate)')\naxs_slice[1].set_ylabel('Free Energy (a.u.)')\naxs_slice[1].grid(True, linestyle='--', alpha=0.7)\naxs_slice[1].legend()\n\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code4",
+      "title": "Barrier heights as max − min of each 1D PMF",
+      "code": "# Compute global barrier heights as max minus min of each PMF\nbarrier_height_q1 = np.max(F_q1) - np.min(F_q1)\nbarrier_height_q2 = np.max(F_q2) - np.min(F_q2)\n\nprint(f\"Barrier height along $q_1$: {barrier_height_q1:.2f} a.u.\")\nprint(f\"Barrier height along $q_2$: {barrier_height_q2:.2f} a.u.\")\n\n# Plotting barrier heights\ncv_names = ['q_1', 'q_2']\nheights = [barrier_height_q1, barrier_height_q2]\n\nplt.figure(figsize=(6, 4))\nplt.bar(cv_names, heights)\nplt.title('Comparison of Barrier Heights for Candidate CVs')\nplt.ylabel('Barrier Height (a.u.)')\nplt.xlabel('Collective Variable')\nplt.grid(True, linestyle='--', alpha=0.5)\nplt.show()",
+      "output": "Barrier height along $q_1$: 4.52 a.u.\nBarrier height along $q_2$: 9.19 a.u."
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 2 · Physics of Molecular Dynamics",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-02",
+  "htmlFile": "modules/02-physics.html",
+  "pages": 18,
+  "volumePages": 221,
+  "pdfFile": "assets/books/md-02/book.pdf",
+  "outline": [
+    {
+      "title": "Module 2: Physics of Molecular Dynamics",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Newton's laws",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.1: Predicting t + Δt from what we know at t",
+      "page": 2,
+      "depth": 1
+    },
+    {
+      "title": "Potential energy & force fields",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.2: Force = minus the slope of the potential",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "Lab 2.3: Lennard-Jones vs. Coulomb: how fast do they decay?",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Integrating the equations of motion",
+      "page": 6,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.4: velocity_verlet_step, one line at a time",
+      "page": 7,
+      "depth": 1
+    },
+    {
+      "title": "Lab 2.5: Euler vs. Velocity Verlet on the harmonic oscillator",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Lab 2.6: Energy blow-up: how large can Δt be?",
+      "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "Statistical mechanics in MD",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.7: Temperature from kinetic energy",
+      "page": 12,
+      "depth": 1
+    },
+    {
+      "title": "Periodic boundary conditions",
+      "page": 14,
+      "depth": 0
+    },
+    {
+      "title": "Minimum image convention",
+      "page": 15,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.8: Minimum image convention explorer",
+      "page": 16,
+      "depth": 1
+    },
+    {
+      "title": "Lab 2.9: Wrapping a coordinate back into the box",
+      "page": 17,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Python code 1",
+      "code": "def velocity_verlet_step(r_old, v_old, mass, dt, calculate_forces):\n    \"\"\"Performs one Velocity Verlet step with half-step velocity updates.\"\"\"\n    # 0. Compute force & acceleration at current position\n    force_old = calculate_forces(r_old)\n    a_old = force_old / mass\n\n    # 1. Half-step velocity update\n    v_half = v_old + 0.5 * a_old * dt\n\n    # 2. Full position update using half-step velocity\n    r_new = r_old + v_half * dt\n\n    # 3. Compute force & acceleration at new position\n    force_new = calculate_forces(r_new)\n    a_new = force_new / mass\n\n    # 4. Complete velocity update with new acceleration\n    v_new = v_half + 0.5 * a_new * dt\n\n    return r_new, v_new",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Harmonic oscillator with a dangerously large time step",
+      "code": "# Let's simulate the harmonic oscillator with a dangerously large time step\ndt_unstable = 0.8  # Dangerously large for k=1, mass=1 (normal period is ~6.28)\nn_steps_unstable = 50\n\nx_unst = np.zeros(n_steps_unstable)\nv_unst = np.zeros(n_steps_unstable)\nE_unst = np.zeros(n_steps_unstable)\n\n# Initial state\nx_unst[0] = 1.0\nv_unst[0] = 0.0\n\nmass = 1.0\nk = 1.0\n\ndef force_h(x):\n    return -k * x\n\nx_curr, v_curr = x_unst[0], v_unst[0]\nfor i in range(1, n_steps_unstable):\n    # Velocity Verlet step\n    f_curr = force_h(x_curr)\n    a_curr = f_curr / mass\n    v_half = v_curr + 0.5 * a_curr * dt_unstable\n    x_curr = x_curr + v_half * dt_unstable\n    f_next = force_h(x_curr)\n    a_next = f_next / mass\n    v_curr = v_half + 0.5 * a_next * dt_unstable\n\n    x_unst[i] = x_curr\n    v_unst[i] = v_curr\n    E_unst[i] = 0.5 * mass * v_curr**2 + 0.5 * k * x_curr**2\n\nimport matplotlib.pyplot as plt\nplt.figure(figsize=(10, 4))\nplt.plot(E_unst, 'r-o', label='Total Energy (Unstable dt)')\nplt.xlabel('Step')\nplt.ylabel('Energy')\nplt.title('Energy Blow-up (Exploding Simulation) with dt = 0.8')\nplt.yscale('log')  # Energy blows up exponentially!\nplt.grid(True)\nplt.legend()\nplt.show()",
+      "output": ""
+    }
+  ]
+}

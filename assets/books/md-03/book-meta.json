@@ -1,0 +1,119 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 3 · Non-Bonded Interactions and Electrostatics",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-03",
+  "htmlFile": "modules/03-nonbonded.html",
+  "pages": 22,
+  "volumePages": 223,
+  "pdfFile": "assets/books/md-03/book.pdf",
+  "outline": [
+    {
+      "title": "Module 3: Non-Bonded Interactions and Electrostatics",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Introduction",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Lennard-Jones & cutoffs",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Lab 3.1: Lennard-Jones explorer",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "Lab 3.2: Truncated vs. shifted at the cutoff",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Coulomb & long-range forces",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Lab 3.3: How fast do 1/r and 1/r⁶ fade?",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Lab 3.4: Conditional convergence in a real crystal: the NaCl Madelung constant",
+      "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "Ewald summation",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Lab 3.5: Ewald's split, drawn along a periodic line of charges",
+      "page": 12,
+      "depth": 1
+    },
+    {
+      "title": "Lab 3.6: Ewald real-space damping and its reciprocal-space price",
+      "page": 14,
+      "depth": 1
+    },
+    {
+      "title": "Lab 3.7: Ewald summation for NaCl: one answer, any α",
+      "page": 15,
+      "depth": 1
+    },
+    {
+      "title": "Particle Mesh Ewald",
+      "page": 17,
+      "depth": 0
+    },
+    {
+      "title": "Lab 3.8: How the cost grows with system size",
+      "page": 18,
+      "depth": 1
+    },
+    {
+      "title": "Summary",
+      "page": 20,
+      "depth": 0
+    },
+    {
+      "title": "Exercises",
+      "page": 20,
+      "depth": 0
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Define lj_potential and plot it with σ and the minimum marked",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\n# Define the Lennard-Jones potential function\ndef lj_potential(r, epsilon, sigma):\n    \"\"\"Calculates the Lennard-Jones potential.\"\"\"\n    # Ensure r is not zero or too small to avoid division by zero/overflow\n    # For r values very close to 0, the potential should be very large (repulsive)\n    # We'll handle this by clipping r or returning a large value for r < some_threshold * sigma\n    # For plotting, it is often fine to start r from a small positive value.\n    # For actual simulation, very small r would lead to huge forces.\n\n    # Create a safe version of r to avoid division by zero or very small numbers\n    # For r values smaller than a fraction of sigma (e.g., 0.5*sigma), the potential is extremely repulsive.\n    # We can cap the potential or filter r for plotting.\n    r_safe = np.maximum(r, 0.001) # Prevent r=0, use a small floor\n\n    term12 = (sigma / r_safe)**12\n    term6 = (sigma / r_safe)**6\n    potential = 4 * epsilon * (term12 - term6)\n    return potential\n\n# Parameters for the LJ potential (using generic epsilon=1, sigma=1 for easy interpretation)\nepsilon_lj = 1.0  # Arbitrary energy unit\nsigma_lj = 1.0    # Arbitrary length unit\n\n# Generate a range of distances for plotting\n# Start r slightly above 0 to avoid extreme repulsive values at r=0 if not handled by lj_potential\nr_values = np.linspace(0.8 * sigma_lj, 3.5 * sigma_lj, 200)\n\n# Calculate the LJ potential\npotential_lj_values = lj_potential(r_values, epsilon_lj, sigma_lj)\n\n# Find the minimum of the potential\nr_min = sigma_lj * (2**(1/6))  # Distance at which V_LJ is minimum\nV_min = lj_potential(r_min, epsilon_lj, sigma_lj) # Should be -epsilon_lj\n\n# Plotting the LJ potential\nplt.figure(figsize=(6,4))\nplt.plot(r_values / sigma_lj, potential_lj_values / epsilon_lj, label=r'$V_{LJ}(r) / \\epsilon$', color='dodgerblue', linewidth=2)\n\n# Add a horizontal line at V=0\nplt.axhline(0, color='black', linestyle='--', linewidth=0.8, label=r'$V_{LJ}(r) = 0$')\n\n# Mark sigma on the x-axis (where V_LJ = 0)\nplt.axvline(1.0, color='grey', linestyle=':', linewidth=1, label=r'$r = \\sigma$')\nplt.plot(1.0, 0, 'ko', markersize=5) # Mark the point (sigma, 0)\n\n# Mark the minimum of the potential well\nplt.axvline(r_min / sigma_lj, color='red', linestyle=':', linewidth=1, label=r'$r = r_{min} \\approx 1.122\\sigma$')\nplt.plot(r_min / sigma_lj, V_min / epsilon_lj, 'ro', markersize=5) # Mark the minimum point\nplt.text(r_min / sigma_lj + 0.05, V_min / epsilon_lj -0.1, f'Minimum ({r_min/sigma_lj:.2f}$\\sigma$, {-epsilon_lj:.1f}$\\epsilon$)', color='red')\n\nplt.title('Lennard-Jones Potential ($V_{LJ}$)', fontsize=16)\nplt.xlabel(r'Distance ($r / \\sigma$)', fontsize=14)\nplt.ylabel(r'Potential Energy ($V_{LJ} / \\epsilon$)', fontsize=14)\nplt.ylim(-1.5, 2.0) # Adjust y-limits for better visualization of the well\nplt.xlim(0.75, 3.5) # Adjust x-limits to focus on the relevant part\nplt.legend(fontsize=12)\nplt.grid(True, linestyle=':', alpha=0.7)\nplt.show()\n\nprint(f\"The potential is zero at r = {sigma_lj:.1f} sigma.\")\nprint(f\"The potential minimum occurs at r_min = {r_min/sigma_lj:.3f} sigma, where V_LJ = {V_min/epsilon_lj:.1f} epsilon.\")",
+      "output": "The potential is zero at r = 1.0 sigma.\nThe potential minimum occurs at r_min = 1.122 sigma, where V_LJ = -1.0 epsilon."
+    },
+    {
+      "id": "code2",
+      "title": "Compare the truncated and shifted LJ potentials at rc = 2.5σ",
+      "code": "# Define a cutoff radius\nrc_lj = 2.5 * sigma_lj  # A common cutoff value\n\n# Calculate potential at the cutoff for shifting\nV_at_rc = lj_potential(rc_lj, epsilon_lj, sigma_lj)\n\n# Calculate LJ potential with simple truncation and with shifting\npotential_truncated_values = np.array([lj_potential(r, epsilon_lj, sigma_lj) if r <= rc_lj else 0 for r in r_values])\npotential_shifted_values = np.array([(lj_potential(r, epsilon_lj, sigma_lj) - V_at_rc) if r <= rc_lj else 0 for r in r_values])\n\n# Plotting to compare\nplt.figure(figsize=(6,4))\nplt.plot(r_values / sigma_lj, potential_lj_values / epsilon_lj, label=r'Full $V_{LJ}(r)$', color='lightgrey', linestyle='--', linewidth=2, alpha=0.8)\nplt.plot(r_values / sigma_lj, potential_truncated_values / epsilon_lj, label=r'Truncated $V_{LJ}(r)$ at $r_c=2.5\\sigma$', color='coral', linestyle='-', linewidth=2)\nplt.plot(r_values / sigma_lj, potential_shifted_values / epsilon_lj, label=r'Shifted $V_{LJ}(r)$ at $r_c=2.5\\sigma$', color='forestgreen', linestyle='-', linewidth=2)\n\n# Add a horizontal line at V=0\nplt.axhline(0, color='black', linestyle='--', linewidth=0.8)\n\n# Mark the cutoff radius on the x-axis\nplt.axvline(rc_lj / sigma_lj, color='purple', linestyle='-.', linewidth=1.5, label=f'$r_c = {rc_lj/sigma_lj:.1f}\\sigma$')\n\nplt.title('LJ Potential: Truncated vs. Shifted at Cutoff', fontsize=16)\nplt.xlabel(r'Distance ($r / \\sigma$)', fontsize=14)\nplt.ylabel(r'Potential Energy ($V_{LJ} / \\epsilon$)', fontsize=14)\nplt.ylim(-1.2 * epsilon_lj, 1.0 * epsilon_lj) # Adjusted ylim\nplt.xlim(0.75, 3.5) # Adjusted xlim\nplt.legend(fontsize=12)\nplt.grid(True, linestyle=':', alpha=0.7)\nplt.show()\n\nprint(f\"Value of original LJ potential at cutoff r_c={rc_lj/sigma_lj:.1f} sigma: V_LJ(r_c) = {V_at_rc/epsilon_lj:.4f} epsilon\")\nprint(f\"Value of shifted LJ potential at cutoff r_c={rc_lj/sigma_lj:.1f} sigma: V_LJ_shifted(r_c) = {(V_at_rc - V_at_rc)/epsilon_lj:.1f} epsilon\")",
+      "output": "Value of original LJ potential at cutoff r_c=2.5 sigma: V_LJ(r_c) = -0.0163 epsilon\nValue of shifted LJ potential at cutoff r_c=2.5 sigma: V_LJ_shifted(r_c) = 0.0 epsilon"
+    },
+    {
+      "id": "code3",
+      "title": "Compare 1/r (Coulomb) and 1/r⁶ (LJ attraction) decay on a log scale",
+      "code": "# Define the Coulomb potential function (simplified k_e*q_i*q_j = 1 for plotting shape)\ndef coulomb_potential(r, strength=1.0):\n    \"\"\"Calculates a simplified Coulomb-like potential (1/r).\"\"\"\n    # Avoid division by zero for r=0\n    r_safe = np.maximum(r, 0.001)\n    return strength / r_safe\n\n# Generate distances for plotting\nr_coul_values = np.linspace(0.2, 10.0, 200) # Start further from 0 for 1/r\n\n# Calculate potentials for comparison\npotential_coulomb = coulomb_potential(r_coul_values)\npotential_lj_attraction_part = -lj_potential(r_coul_values, epsilon_lj, sigma_lj) # Focus on attractive part of LJ for decay comparison\n# Or more simply, just plot 1/r^6 vs 1/r\nlj_decay_comparison = (sigma_lj / r_coul_values)**6\n\nplt.figure(figsize=(6,4))\nplt.plot(r_coul_values / sigma_lj, potential_coulomb / np.max(potential_coulomb[r_coul_values/sigma_lj > 0.5]), label=r'$1/r$ (Coulomb-like decay)', color='crimson', linewidth=2)\nplt.plot(r_coul_values / sigma_lj, lj_decay_comparison / np.max(lj_decay_comparison[r_coul_values/sigma_lj > 0.5]), label=r'$1/r^6$ (LJ-like attraction decay)', color='mediumblue', linewidth=2)\n\nplt.title('Comparison of Potential Decay Rates', fontsize=16)\nplt.xlabel(r'Distance ($r / \\sigma$)', fontsize=14)\nplt.ylabel('Normalized Potential Magnitude', fontsize=14)\nplt.yscale('log') # Log scale is essential to see the difference at larger r\nplt.ylim(1e-4, 2) # Adjust y limits for log scale\nplt.xlim(0.5, 10) # Show a wider range for decay\nplt.legend(fontsize=12)\nplt.grid(True, which=\"both\", linestyle=':', alpha=0.7) # Grid for both major and minor ticks on log scale\nplt.show()\n\nprint(\"Note how much slower the 1/r decay is compared to 1/r^6, especially at larger distances.\")",
+      "output": "Note how much slower the 1/r decay is compared to 1/r^6, especially at larger distances."
+    },
+    {
+      "id": "code4",
+      "title": "Plot the Ewald real-space term erfc(αr)/r for two values of α",
+      "code": "from scipy.special import erfc # Complementary error function\n\n# Define the Ewald real-space damped Coulomb potential part\ndef ewald_real_space_term(r, alpha, strength=1.0):\n    \"\"\"Calculates the erfc(alpha*r)/r part of Ewald real-space sum.\"\"\"\n    r_safe = np.maximum(r, 0.0001) # Avoid r=0\n    return strength * erfc(alpha * r_safe) / r_safe\n\n# Parameters for plotting\nr_ewald = np.linspace(0.1, 10.0, 500) # Distances\nalpha_small = 0.1  # Smaller alpha: wider screening Gaussian, slower real-space decay\nalpha_large = 0.5  # Larger alpha: narrower screening Gaussian, faster real-space decay\n\n# Calculate potentials\npotential_coulomb_ref = coulomb_potential(r_ewald) # Undamped 1/r for reference\ndamped_potential_small_alpha = ewald_real_space_term(r_ewald, alpha_small)\ndamped_potential_large_alpha = ewald_real_space_term(r_ewald, alpha_large)\n\nplt.figure(figsize=(6,4))\nplt.plot(r_ewald, potential_coulomb_ref, label=r'Undamped $1/r$', color='black', linestyle='--', linewidth=1.5) # Fixed: Added closing $ to the label\nplt.plot(r_ewald, damped_potential_small_alpha, label=r'Ewald Real-Space: $\\operatorname{{erfc}}(\\alpha r)/r$, $\\alpha={}$'.format(alpha_small), color='darkorange', linewidth=2)\nplt.plot(r_ewald, damped_potential_large_alpha, label=r'Ewald Real-Space: $\\operatorname{{erfc}}(\\alpha r)/r$, $\\alpha={}$'.format(alpha_large), color='purple', linewidth=2)\n\nplt.title('Ewald Real-Space Damped Coulomb Potential', fontsize=16)\nplt.xlabel(r'Distance ($r$)', fontsize=14)\nplt.ylabel('Potential Magnitude', fontsize=14)\nplt.ylim(-0.5, np.max(potential_coulomb_ref[r_ewald > 0.5])+1) # Adjust y-limit based on 1/r values\nplt.xlim(0, 10)\nplt.axhline(0, color='grey', linestyle='-', linewidth=0.5)\nplt.legend(fontsize=12)\nplt.grid(True, linestyle=':', alpha=0.7)\nplt.show()\n\nprint(f\"With larger alpha ({alpha_large}), the real-space potential decays much faster.\")\nprint(f\"With smaller alpha ({alpha_small}), the real-space potential decays slower, resembling 1/r more closely at short distances but still eventually decaying faster.\")",
+      "output": "With larger alpha (0.5), the real-space potential decays much faster.\nWith smaller alpha (0.1), the real-space potential decays slower, resembling 1/r more closely at short distances but still eventually decaying faster."
+    }
+  ]
+}

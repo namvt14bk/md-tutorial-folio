@@ -1,0 +1,312 @@
+[
+  {
+    "page": 1,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 2,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 3,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": [
+      {
+        "x": 0.07031,
+        "y": 0.43367,
+        "w": 0.85938,
+        "h": 0.20403,
+        "id": "code1"
+      }
+    ]
+  },
+  {
+    "page": 4,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.06792,
+        "w": 0.85742,
+        "h": 0.30642,
+        "id": "lab-landscape"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.37434,
+        "w": 0.85742,
+        "h": 0.17811,
+        "id": "lab-landscape",
+        "spec": "panels=2;ro=1;s=7;sel=1;chk=1;b=0"
+      }
+    ],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 5,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.06792,
+        "w": 0.85742,
+        "h": 0.26415,
+        "id": "lab-surface"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.33208,
+        "w": 0.85742,
+        "h": 0.07849,
+        "id": "lab-surface",
+        "spec": "panels=1;ro=0;s=1;sel=1;chk=0;b=0"
+      }
+    ],
+    "quizzes": [
+      {
+        "x": 0.08691,
+        "y": 0.84414,
+        "w": 0.82617,
+        "h": 0.08151,
+        "id": "q1"
+      }
+    ],
+    "codes": []
+  },
+  {
+    "page": 6,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": [
+      {
+        "x": 0.07031,
+        "y": 0.49024,
+        "w": 0.85938,
+        "h": 0.20403,
+        "id": "code3"
+      }
+    ]
+  },
+  {
+    "page": 7,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.06792,
+        "w": 0.85742,
+        "h": 0.42717,
+        "id": "lab-projections"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.49509,
+        "w": 0.85742,
+        "h": 0.1117,
+        "id": "lab-projections",
+        "spec": "panels=4;ro=1;s=2;sel=1;chk=1;b=0"
+      }
+    ],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 8,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.43616,
+        "w": 0.85742,
+        "h": 0.30642,
+        "id": "lab-barriers"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.74257,
+        "w": 0.85742,
+        "h": 0.04528,
+        "id": "lab-barriers",
+        "spec": "panels=2;ro=1;s=0;sel=1;chk=0;b=0"
+      }
+    ],
+    "quizzes": [],
+    "codes": [
+      {
+        "x": 0.07031,
+        "y": 0.06415,
+        "w": 0.85938,
+        "h": 0.20403,
+        "id": "code4"
+      }
+    ]
+  },
+  {
+    "page": 9,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 10,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.06792,
+        "w": 0.85742,
+        "h": 0.42717,
+        "id": "lab-rotate"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.49509,
+        "w": 0.85742,
+        "h": 0.07849,
+        "id": "lab-rotate",
+        "spec": "panels=4;ro=1;s=1;sel=1;chk=0;b=0"
+      }
+    ],
+    "quizzes": [
+      {
+        "x": 0.08691,
+        "y": 0.79104,
+        "w": 0.82617,
+        "h": 0.08151,
+        "id": "q2"
+      }
+    ],
+    "codes": []
+  },
+  {
+    "page": 11,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 12,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 13,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 14,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.06792,
+        "w": 0.85742,
+        "h": 0.42717,
+        "id": "lab-langevin2d"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.49509,
+        "w": 0.85742,
+        "h": 0.07849,
+        "id": "lab-langevin2d",
+        "spec": "panels=4;ro=1;s=3;sel=2;chk=0;b=0"
+      }
+    ],
+    "quizzes": [],
+    "codes": []
+  },
+  {
+    "page": 15,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [
+      {
+        "x": 0.08691,
+        "y": 0.70324,
+        "w": 0.82617,
+        "h": 0.08151,
+        "id": "q3"
+      }
+    ],
+    "codes": []
+  },
+  {
+    "page": 16,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-s1/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": []
+  }
+]

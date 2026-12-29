@@ -1,0 +1,150 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 7 · Metadynamics",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-07",
+  "htmlFile": "modules/07-metadynamics.html",
+  "pages": 18,
+  "volumePages": 227,
+  "pdfFile": "assets/books/md-07/book.pdf",
+  "outline": [
+    {
+      "title": "Module 7: Metadynamics",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Setup",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Filling the landscape",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Lab 7.1: Metadynamics, live: filling the double well",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "How the bias works",
+      "page": 4,
+      "depth": 0
+    },
+    {
+      "title": "Lab 7.2: Build V_bias from hills",
+      "page": 5,
+      "depth": 1
+    },
+    {
+      "title": "Running metadynamics",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Lab 7.3: Unbiased MD: CV over time → hill width σ",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.4: Run metadynamics (30,000 steps)",
+      "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "Reconstructing F(x)",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Lab 7.5: Metadynamics trajectory and bias growth & convergence",
+      "page": 12,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.6: PMF from metadynamics vs analytical potential",
+      "page": 13,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.7: MetaD PMF convergence vs. number of hills",
+      "page": 14,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.8: Plain vs well-tempered: does the estimate converge?",
+      "page": 16,
+      "depth": 1
+    },
+    {
+      "title": "Umbrella vs MetaD",
+      "page": 17,
+      "depth": 0
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Imports and plotting defaults",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nimport warnings\nimport time\n\nfrom md_tutorial.potentials import potential_dw, force_dw\n\nplt.style.use('seaborn-v0_8-darkgrid')\nplt.rcParams['figure.figsize'] = (6, 4)\nplt.rcParams['lines.linewidth'] = 2\n\nk_B = 1.0",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Double-well parameters and barrier height",
+      "code": "# Double-well parameters\na_dw = 1.0\nb_dw = 4.0\nminima_pos = np.sqrt(b_dw / (2 * a_dw))\nminima_val = potential_dw(minima_pos, a=a_dw, b=b_dw)\nbarrier_top_val = potential_dw(0, a=a_dw, b=b_dw)\nbarrier_height = barrier_top_val - minima_val\n\nprint(f\"Double-well barrier height: {barrier_height:.2f}\")",
+      "output": "Double-well barrier height: 4.00"
+    },
+    {
+      "id": "code3",
+      "title": "Gaussian hill, bias potential and bias force",
+      "code": "def gaussian(x, center, height, sigma):\n  \"\"\"Calculates the value of a Gaussian function.\"\"\"\n  return height * np.exp(-(x - center)**2 / (2 * sigma**2))\n\ndef gaussian_force(x, center, height, sigma):\n  \"\"\"Calculates the force (-dV/dx) from a Gaussian potential.\"\"\"\n  # d/dx [ H * exp(-(x-c)^2 / (2*s^2)) ] = H * exp(...) * [ -(2*(x-c)) / (2*s^2) ]\n  # Force = -d/dx = H * exp(...) * (x-c) / s^2\n  return gaussian(x, center, height, sigma) * (x - center) / sigma**2\n\ndef calculate_metad_bias_potential(x, hills):\n  \"\"\"Calculates the total Metadynamics bias potential at position x from a list of hills.\"\"\"\n  total_bias = 0.0\n  # hills is expected to be a list of tuples: [(center1, height1, sigma1), (center2, height2, sigma2), ...]\n  for center, height, sigma in hills:\n      total_bias += gaussian(x, center, height, sigma)\n  return total_bias\n\ndef calculate_metad_bias_force(x, hills):\n  \"\"\"Calculates the total Metadynamics bias force at position x from a list of hills.\"\"\"\n  total_force = 0.0\n  for center, height, sigma in hills:\n      total_force += gaussian_force(x, center, height, sigma)\n  return total_force\n\nprint(\"Metadynamics bias functions defined.\")",
+      "output": "Metadynamics bias functions defined."
+    },
+    {
+      "id": "code4",
+      "title": "BAOAB Langevin step with the metadynamics bias force",
+      "code": "def langevin_metad_step(x_curr, v_curr, mass, dt, gamma, target_temp,\n                              force_physical_func, current_hills,\n                              physical_args={}):\n    \"\"\"\n    Performs one step of Langevin dynamics using BAOAB with physical + MetaD bias forces.\n\n    Args:\n        x_curr, v_curr, mass, dt, gamma, target_temp: Standard Langevin parameters.\n        force_physical_func (callable): Function for the physical force (e.g., force_dw).\n        current_hills (list): List of tuples [(center, height, sigma), ...] for deposited hills.\n        physical_args (dict): Keyword arguments for the physical force function.\n\n    Returns:\n        tuple: (x_new, v_new) - Updated position and velocity.\n    \"\"\"\n\n    # Calculate total force F = F_physical + F_metad_bias\n    f_phys_curr = force_physical_func(x_curr, **physical_args)\n    f_bias_curr = calculate_metad_bias_force(x_curr, current_hills) # History-dependent bias\n    f_total_curr = f_phys_curr + f_bias_curr\n\n    # Update velocity by half step\n    v_half_b = v_curr + (f_total_curr / mass) * (dt / 2.0)\n    # Update position by half step\n    x_half_a = x_curr + v_half_b * (dt / 2.0)\n    # Apply friction and random kick (unchanged)\n    c1 = np.exp(-gamma * dt)\n    c2 = np.sqrt(k_B * max(0, target_temp) * (1.0 - c1**2) / mass)\n    random_kick = np.random.normal(0, 1)\n    v_half_o = c1 * v_half_b + c2 * random_kick\n    # Update position by second half step\n    x_new = x_half_a + v_half_o * (dt / 2.0)\n\n    # Calculate total force at *new* position (using the *same* hill list for this step)\n    f_phys_new = force_physical_func(x_new, **physical_args)\n    f_bias_new = calculate_metad_bias_force(x_new, current_hills) # History-dependent bias\n    f_total_new = f_phys_new + f_bias_new\n\n    # Update velocity by second half step\n    v_new = v_half_o + (f_total_new / mass) * (dt / 2.0)\n\n    return x_new, v_new\n\nprint(\"Langevin integrator adapted for Metadynamics.\")",
+      "output": "Langevin integrator adapted for Metadynamics."
+    },
+    {
+      "id": "code5",
+      "title": "Short unbiased run to estimate σ",
+      "code": "# Unbiased MD to estimate sigma\nnum_steps_unbiased = 3000\n\n# Simulation parameters\nmass = 1.0\ndt = 0.01\ngamma = 1.0\ntarget_temp_metad = barrier_height * 0.1 # 10% of the barrier height\ntemperature = target_temp_metad # Update global temperature\n\nx = 0.0  # start at center\nv = 0.0\npositions_unbiased = []\ntimes_unbiased = []  # Store time points for plotting\n\nfor step in range(num_steps_unbiased):\n    # Simple Langevin without bias, reuse langevin_metad_step with zero bias\n    x, v = langevin_metad_step(x, v, mass=1.0, dt=dt, gamma=gamma,\n                               target_temp=temperature,\n                               force_physical_func=force_dw, current_hills=[],\n                               physical_args={'a': a_dw, 'b': b_dw})\n    positions_unbiased.append(x)\n    times_unbiased.append(step * dt)  # Record time\n\n# Discard initial 10% for equilibration\npositions_unbiased = np.array(positions_unbiased[int(num_steps_unbiased/10):])\ntimes_unbiased = np.array(times_unbiased[int(num_steps_unbiased/10):])\n\n# Calculate and print standard deviation (sigma)\nsigma_est = np.std(positions_unbiased)\nprint(f\"Estimated hill width σ = {sigma_est:.3f}\")\n\n# Plot CV over time\nplt.figure(figsize=(6, 4))\nplt.plot(times_unbiased, positions_unbiased)\nplt.xlabel(\"Time\")\nplt.ylabel(\"Collective Variable (x)\")\nplt.title(\"Unbiased MD: CV over Time\")\nplt.grid(True)\nplt.show()",
+      "output": "Estimated hill width σ = 0.154"
+    },
+    {
+      "id": "code6",
+      "title": "Metadynamics parameters",
+      "code": "# Metadynamics Parameters (using estimated σ and barrier/20)\n# Hill width and height based on prior estimates\nmetad_hill_sigma = sigma_est  # from unbiased sampling\nmetad_hill_height = barrier_height / 50  # ~1/50 of barrier\nmetad_deposition_stride = 50  # tau - steps between depositions\n\n# Simulation parameters\nmass = 1.0\ndt = 0.01\ngamma = 1.0\ntarget_temp_metad = temperature  # already set\nn_steps_metad = 30000\nrecord_stride_metad = 50\n\nprint(\"Metadynamics Parameters:\")\nprint(f\"  Hill width (σ): {metad_hill_sigma:.3f}\")\nprint(f\"  Hill height (W): {metad_hill_height:.3f}\")\nprint(f\"  Deposition stride: {metad_deposition_stride}\")\nprint(f\"  Total steps: {n_steps_metad}\")",
+      "output": "Metadynamics Parameters:\n  Hill width (σ): 0.154\n  Hill height (W): 0.080\n  Deposition stride: 50\n  Total steps: 30000"
+    },
+    {
+      "id": "code7",
+      "title": "Run Metadynamics simulation (solution)",
+      "code": "# --- Run Metadynamics Simulation ---\n\n# Data storage\nn_recorded_metad = n_steps_metad // record_stride_metad + 1\ntimes_metad = np.zeros(n_recorded_metad)\npositions_metad = np.zeros(n_recorded_metad)\nbias_potential_at_x = np.zeros(n_recorded_metad) # Track bias value at particle's position\nhills = [] # List to store deposited hills: [(center, height, sigma), ...]\nnum_hills_deposited = [] # Track number of hills over time\n\n# Initial conditions\nx_curr = -minima_pos # Start in the left well\nv_curr = 0.0\n\n# Store initial state\nrecord_idx = 0\npositions_metad[record_idx] = x_curr\nbias_potential_at_x[record_idx] = 0.0\ntimes_metad[record_idx] = 0.0\nnum_hills_deposited.append(0)\n\nprint(f\"Starting Metadynamics simulation ({n_steps_metad} steps)...\")\nstart_time = time.time()\n\n# Main simulation loop\nfor i in range(n_steps_metad):\n    # Deposit hill if stride is reached\n    if (i + 1) % metad_deposition_stride == 0:\n        hills.append((x_curr, metad_hill_height, metad_hill_sigma))\n        if (len(hills) % 100 == 0): # Print progress periodically\n             print(f\"  Step {i+1}, Deposited {len(hills)} hills...\")\n\n    # Perform one integration step using current hills list\n    x_curr, v_curr = langevin_metad_step(\n        x_curr, v_curr, mass, dt, gamma, target_temp_metad,\n        force_dw, hills,\n        physical_args={'a': a_dw, 'b': b_dw}\n    )\n\n    # Record data\n    if (i + 1) % record_stride_metad == 0:\n        record_idx += 1\n        if record_idx < n_recorded_metad:\n            times_metad[record_idx] = (i + 1) * dt\n            positions_metad[record_idx] = x_curr\n            # Calculate current bias potential value at particle position (can be slow if many hills)\n            bias_potential_at_x[record_idx] = calculate_metad_bias_potential(x_curr, hills)\n            num_hills_deposited.append(len(hills))\n\n\nend_time = time.time()\nprint(f\"Metadynamics simulation finished. Time taken: {end_time - start_time:.2f} seconds.\")\nprint(f\"Total hills deposited: {len(hills)}\")\n\n# Trim recorded arrays if simulation ended before last recording step\ntimes_metad = times_metad[:record_idx+1]\npositions_metad = positions_metad[:record_idx+1]\nbias_potential_at_x = bias_potential_at_x[:record_idx+1]\n# Ensure num_hills_deposited aligns with times_metad\nnum_hills_deposited_timed = np.interp(times_metad, np.arange(len(num_hills_deposited)) * metad_deposition_stride * dt, num_hills_deposited).astype(int)",
+      "output": "Starting Metadynamics simulation (30000 steps)...\n  Step 5000, Deposited 100 hills...\n  Step 10000, Deposited 200 hills...\n  Step 15000, Deposited 300 hills...\n  Step 20000, Deposited 400 hills...\n  Step 25000, Deposited 500 hills...\n  Step 30000, Deposited 600 hills...\nMetadynamics simulation finished. Time taken: 40.13 seconds.\nTotal hills deposited: 600"
+    },
+    {
+      "id": "code8",
+      "title": "Plot the trajectory and bias growth",
+      "code": "# --- Visualize Metadynamics Trajectory and Convergence ---\n\nfig, axes = plt.subplots(2, 1, figsize=(6, 8), sharex=True)\n\n# Plot position vs time\naxes[0].plot(times_metad, positions_metad, lw=1, alpha=0.8)\naxes[0].set_ylabel(\"Position (x)\")\naxes[0].set_title(\"Metadynamics Trajectory\")\naxes[0].grid(True)\naxes[0].axhline(-minima_pos, color='r', linestyle=':', linewidth=1, label='Minima')\naxes[0].axhline(minima_pos, color='r', linestyle=':', linewidth=1)\naxes[0].legend(loc='upper right')\n\n\n# Plot bias potential at current position vs time\naxes[1].plot(times_metad, bias_potential_at_x, lw=1.5, label='$V_{bias}(x(t), t)$')\n# Add number of hills on secondary y-axis\nax1b = axes[1].twinx()\nax1b.plot(times_metad, num_hills_deposited_timed, 'g--', lw=1, alpha=0.6, label='Num. Hills')\nax1b.set_ylabel(\"Number of Hills\", color='g')\nax1b.tick_params(axis='y', labelcolor='g')\n\naxes[1].set_xlabel(\"Time\")\naxes[1].set_ylabel(\"Bias Potential at x(t) ($k_B T$ units)\")\naxes[1].set_title(\"Metadynamics Bias Growth & Convergence\")\naxes[1].grid(True)\naxes[1].legend(loc='upper left')\nax1b.legend(loc='upper right')\n\n\nplt.tight_layout()\nplt.show()\n\nprint(\"Check if the trajectory explores both wells and crosses the barrier.\")\nprint(\"Check if the bias potential growth starts to level off (indicating wells are being filled).\")",
+      "output": "Check if the trajectory explores both wells and crosses the barrier.\nCheck if the bias potential growth starts to level off (indicating wells are being filled)."
+    },
+    {
+      "id": "code9",
+      "title": "Reconstructed PMF vs. analytical potential, and the final landscape",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nimport warnings # To handle potential log(0) issues\nimport time # To track simulation time\n\n# --- Calculate and Plot Reconstructed PMF ---\n\n# Define grid for calculating final PMF\nn_bins_pmf = 100\n# Ensure positions_metad is not empty before calculating min/max\nif len(positions_metad) > 0:\n    pmf_grid = np.linspace(min(positions_metad)-0.2, max(positions_metad)+0.2, n_bins_pmf) # Grid based on sampled range\nelse:\n    # Provide a default grid if positions_metad is empty\n    pmf_grid = np.linspace(-2, 2, n_bins_pmf)\n    print(\"Warning: positions_metad is empty. Using default grid for PMF.\")\n\n\n# Calculate final bias potential on the grid using *all* deposited hills\n# Ensure hills list is not empty\nif len(hills) > 0:\n    final_bias_potential = np.array([calculate_metad_bias_potential(x, hills) for x in pmf_grid])\nelse:\n    final_bias_potential = np.zeros_like(pmf_grid) # Bias is zero if no hills deposited\n    print(\"Warning: hills list is empty. Final bias potential is zero.\")\n\n\n# Reconstructed PMF = - Final Bias Potential\npmf_metad = -final_bias_potential\n\n# Shift PMF so minimum is zero (only if pmf_metad is not all zeros)\nif np.any(pmf_metad):\n    min_pmf_metad = np.min(pmf_metad)\n    pmf_metad -= min_pmf_metad\nelse:\n    min_pmf_metad = 0 # Keep minimum at zero if PMF is flat\n\n# Calculate analytical potential on the same grid for comparison\nanalytical_potential_metad = potential_dw(pmf_grid, a=a_dw, b=b_dw)\nanalytical_potential_metad -= minima_val # Shift minimum to zero\n\n\n# --- Plot Reconstructed PMF vs Analytical ---\n# plt.figure(figsize=(10, 7))\n\n# Plot analytical potential\nplt.plot(pmf_grid, analytical_potential_metad, 'r--', linewidth=2.5, label=\"Target PMF (Analytical Potential)\")\n\n# Plot Metadynamics PMF\nplt.plot(pmf_grid, pmf_metad, 'g-', linewidth=2, label=\"PMF from Metadynamics\")\n\nplt.xlabel(\"Position (x)\")\nplt.ylabel(\"Free Energy / Potential (shifted, $k_B T$ units)\")\nplt.title(\"PMF from Metadynamics vs Analytical Potential\")\n# Use calculated barrier_height if available, otherwise use a default\ntry:\n    plot_ylim_upper = barrier_height * 1.5 if barrier_height > 0 else 5\nexcept NameError:\n    plot_ylim_upper = max(np.max(analytical_potential_metad) * 1.1, 5) # Default based on analytical potential\nplt.ylim(-1, plot_ylim_upper) # Adjust ylim\nplt.legend()\nplt.grid(True)\nplt.show()\n\n# Calculate and print barrier height only if pmf_metad is not flat zero\nif np.any(pmf_metad):\n    print(f\"PMF Barrier Height (Metadynamics, approx): {np.max(pmf_metad):.2f}\")\nelse:\n    print(\"PMF from Metadynamics is flat (likely no hills deposited or converged bias is zero).\")\nprint(\"Compare the green line (PMF from MetaD) to the red dashed line (analytical).\")\nprint(\"Accuracy depends on simulation length and MetaD parameters.\")\n\n\n# --- Visualize Overall Potential Landscape ---\n# This part uses variables calculated above in this same cell.\n\n# Calculate the overall potential (shifted analytical + final bias)\noverall_potential = analytical_potential_metad + final_bias_potential\n\n# Plot the shifted analytical potential (underlying FE)\nplt.plot(pmf_grid, analytical_potential_metad, 'r--', linewidth=2.5, label=\"Underlying Potential (Shifted)\")\n\n# Plot the final accumulated bias potential\nplt.plot(pmf_grid, final_bias_potential, 'b:', linewidth=2, label=\"Final Bias Potential ($V_{bias}$)\")\n\n# Plot the overall potential felt by the particle at the end\nplt.plot(pmf_grid, overall_potential, 'k-', linewidth=2.5, label=\"Overall Potential ($V_{analytical} + V_{bias}$)\")\n\n\nplt.xlabel(\"Position (x)\")\nplt.ylabel(\"Energy ($k_B T$ units)\")\nplt.title(\"Potential Landscape After Metadynamics Simulation\")\n# Adjust ylim for better visualization, considering the bias potential height\nplot_ylim_lower_overall = min(np.min(analytical_potential_metad), np.min(overall_potential)) - 1\nplot_ylim_upper_overall = max(np.max(final_bias_potential)*1.2, np.max(overall_potential)*1.1, 10)\nplt.ylim(plot_ylim_lower_overall, plot_ylim_upper_overall)\nplt.legend()\nplt.grid(True)\nplt.show()\n\nprint(\"\\nThe black line shows the 'flattened' landscape the particle sees at the end.\")\nprint(\"The bias potential (blue dotted) effectively cancels the underlying potential wells (red dashed).\")",
+      "output": "PMF Barrier Height (Metadynamics, approx): 6.43\nCompare the green line (PMF from MetaD) to the red dashed line (analytical).\nAccuracy depends on simulation length and MetaD parameters.\n\nThe black line shows the 'flattened' landscape the particle sees at the end.\nThe bias potential (blue dotted) effectively cancels the underlying potential wells (red dashed)."
+    },
+    {
+      "id": "code10",
+      "title": "PMF convergence vs. number of hills",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\n# --- Reconstruct full PMF from all hills (for reference) ---\n# # Define grid based on sampled CV range\n# n_bins_pmf = 100\n\n# Compute underlying (analytical) potential on that grid\nunderlying = potential_dw(pmf_grid, a=a_dw, b=b_dw)\n\n# --- Convergence analysis: PMF vs. Number of Hills in steps of 200 ---\n\n# Known CV positions of the two minima and the barrier\nmin1_pos, min2_pos, barrier_pos = -1.41, +1.41, 0.00\n\n# Map those to the closest grid indices\nidx1 = np.argmin(np.abs(pmf_grid - min1_pos))\nidx2 = np.argmin(np.abs(pmf_grid - min2_pos))\nidxb = np.argmin(np.abs(pmf_grid - barrier_pos))\n\n# Prepare hill‐count steps\nnsteps = 200\ntotal_hills = len(hills)\nsteps = np.arange(nsteps, total_hills + 1, nsteps)\n\n# Storage for free‐energy metrics\ndg_minima   = []\nbarrier_h1  = []\nbarrier_h2  = []\n\n# Loop over subsets of the first m hills\nfor m in steps:\n    # Build bias from hills 0 … m-1\n    bias_m = np.array([calculate_metad_bias_potential(x, hills[:m])\n                       for x in pmf_grid])\n    # Reconstruct subset‐PMF and shift min to zero\n    pmf_m = - bias_m\n    pmf_m -= np.min(pmf_m)\n\n    # ΔG between minima\n    dg_minima.append(pmf_m[idx2] - pmf_m[idx1])\n    # Barrier heights measured from each minimum\n    barrier_h1.append(pmf_m[idxb] - pmf_m[idx1])\n    barrier_h2.append(pmf_m[idxb] - pmf_m[idx2])\n\n# Plot the convergence curves\nplt.figure(figsize=(6, 4))\nplt.plot(steps, dg_minima,  marker='o', label='ΔG between minima')\nplt.plot(steps, barrier_h1, marker='s', label='Barrier from Min1')\nplt.plot(steps, barrier_h2, marker='^', label='Barrier from Min2')\n\n# Add lines for actual delta G and barrier height\nplt.axhline(y=0, color='black', linestyle='--', label='Actual ΔG (0)')  # delta G\nplt.axhline(y=4, color='red', linestyle='--', label='Actual Barrier Height (4)')  # barrier height\n\nplt.xlabel('Number of hills included')\nplt.ylabel('Free energy ($k_B T$)')\nplt.title('MetaD PMF Convergence vs. Number of Hills')\nplt.legend()\nplt.grid(True)\nplt.tight_layout()\nplt.show()",
+      "output": ""
+    }
+  ]
+}

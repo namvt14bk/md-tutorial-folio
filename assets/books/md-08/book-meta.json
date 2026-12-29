@@ -1,0 +1,152 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 8 · Multi-Particle LJ Simulation with ASE",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-08",
+  "htmlFile": "modules/08-lj-fluid.html",
+  "pages": 24,
+  "volumePages": 227,
+  "pdfFile": "assets/books/md-08/book.pdf",
+  "outline": [
+    {
+      "title": "Module 8: Multi-Particle LJ Simulation with ASE",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Introduction to ASE",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Setting up the LJ fluid",
+      "page": 5,
+      "depth": 0
+    },
+    {
+      "title": "Lab 8.1: Build the fcc argon box",
+      "page": 6,
+      "depth": 1
+    },
+    {
+      "title": "Lab 8.2: Energy minimisation of the 500-atom box",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Lab 8.3: MaxwellBoltzmannDistribution + Stationary",
+      "page": 9,
+      "depth": 1
+    },
+    {
+      "title": "Running NVT with ASE",
+      "page": 10,
+      "depth": 0
+    },
+    {
+      "title": "Lab 8.4: Langevin NVT run of 500 argon atoms",
+      "page": 11,
+      "depth": 1
+    },
+    {
+      "title": "Analyzing the LJ fluid",
+      "page": 13,
+      "depth": 0
+    },
+    {
+      "title": "Lab 8.5: get_rdf: final state vs time average",
+      "page": 14,
+      "depth": 1
+    },
+    {
+      "title": "Lab 8.6: Phase explorer: temperature, density and g(r)",
+      "page": 16,
+      "depth": 1
+    },
+    {
+      "title": "Rahman's argon (1964)",
+      "page": 19,
+      "depth": 0
+    },
+    {
+      "title": "Lab 8.7: Rahman's 1964 liquid argon, run in your browser",
+      "page": 22,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Python code 1",
+      "code": "pip install ase",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Python code 2",
+      "code": "conda install -c conda-forge ase",
+      "output": ""
+    },
+    {
+      "id": "code3",
+      "title": "Import NumPy, Matplotlib and the ASE modules",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nimport os\nimport time\n\n# ASE imports\ntry:\n    from ase import Atoms, units\n    from ase.calculators.lj import LennardJones\n    from ase.md.langevin import Langevin\n    from ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary, ZeroRotation\n    from ase.optimize import BFGS\n    from ase.io import read, write, Trajectory\n    from ase.build import bulk\n    from ase.geometry.analysis import get_rdf\n\n    print(\"ASE modules imported successfully.\")\nexcept ImportError as e:\n    print(f\"Error importing ASE modules: {e}\")\n    print(\"Please ensure ASE is installed (run pip install ase)\")\n\nplt.style.use('seaborn-v0_8-darkgrid')\nplt.rcParams['figure.figsize'] = (6, 4)",
+      "output": "ASE modules imported successfully."
+    },
+    {
+      "id": "code4",
+      "title": "Build a 5×5×5 fcc argon box (500 atoms) and report its density",
+      "code": "# Parameters for Argon LJ potential\nsigma_Ar = 3.405 # Angstrom\nepsilon_Ar = 0.0103 # eV (approx 120 K * kB)\n\n# Simulation box setup\nN_side = 5 # Number of unit cells per side (N = 4 * N_side^3 atoms for fcc)\nlattice_constant = 5.7 # Angstroms (chosen for liquid-like density)\n\n# Create the bulk fcc structure and repeat it\natoms = bulk('Ar', 'fcc', a=lattice_constant, cubic=True)\natoms = atoms.repeat((N_side, N_side, N_side))\nN_atoms = len(atoms)\n\nprint(f\"PBC enabled: {atoms.pbc.all()}\")\nprint(f\"Number of atoms: {N_atoms}\")\nprint(f\"Simulation box dimensions:{atoms.cell}\")\nbox_volume = atoms.get_volume()\nprint(f\"Initial volume: {box_volume:.2f} A^3\")\n\n# Calculate initial density\nmass_Ar_amu = 39.948 # amu\nmass_Ar_ase = mass_Ar_amu * units._amu # ASE mass unit\nnumber_density = N_atoms / box_volume\nprint(f\"Number density: {number_density:.4f} atoms/A^3\")",
+      "output": "PBC enabled: True\nNumber of atoms: 500\nSimulation box dimensions:Cell([28.5, 28.5, 28.5])\nInitial volume: 23149.12 A^3\nNumber density: 0.0216 atoms/A^3"
+    },
+    {
+      "id": "code5",
+      "title": "Attach the LennardJones calculator and minimise with BFGS",
+      "code": "# Set the calculator\natoms.calc = LennardJones(sigma=sigma_Ar, epsilon=epsilon_Ar, rc=sigma_Ar * 3.0) # rc is cutoff radius\n\n# Check initial energy and forces (should be non-zero due to initial lattice)\ninitial_potential_energy = atoms.get_potential_energy()\ninitial_forces = atoms.get_forces()\nprint(f\"Initial Potential Energy: {initial_potential_energy:.4f} eV\")\n# print(f\"Max initial force component: {np.max(np.abs(initial_forces)):.4f} eV/A\")\n\n# Optional: Minimize energy to get a more stable starting point (removes initial forces)\nprint(\"Minimizing initial structure...\")\noptimizer = BFGS(atoms, logfile='minimization.log')\noptimizer.run(fmax=0.01) # Run until max force component is below 0.01 eV/A\nminimized_potential_energy = atoms.get_potential_energy()\nprint(f\"Minimized Potential Energy: {minimized_potential_energy:.4f} eV\")\nwrite('minimized_structure.xyz', atoms)",
+      "output": "Initial Potential Energy: -34.9023 eV\nMinimizing initial structure...\nMinimized Potential Energy: -34.9023 eV"
+    },
+    {
+      "id": "code6",
+      "title": "Maxwell–Boltzmann velocities at 90 K and zero total momentum",
+      "code": "# Target temperature for initialization (and simulation)\ntarget_temperature_K = 90.0 # Kelvin (liquid Argon range)\ntarget_temperature_eV = target_temperature_K * units.kB # Convert K to eV using ase.units\n\n# Set initial velocities\nMaxwellBoltzmannDistribution(atoms, temperature_K=target_temperature_K)\n# Remove center-of-mass motion (avoids box drifting)\nStationary(atoms)\n# Remove rotation (optional, less critical for fluids)\n# ZeroRotation(atoms)\n\n# Check initial kinetic energy and temperature\ninitial_kinetic_energy = atoms.get_kinetic_energy()\ninitial_temperature = initial_kinetic_energy / (1.5 * units.kB * len(atoms)) # 3N DOF -> 1.5 N kB T\nprint(f\"Initial Target Temperature: {target_temperature_K:.1f} K ({target_temperature_eV:.4f} eV)\")\nprint(f\"Initial Kinetic Energy: {initial_kinetic_energy:.4f} eV\")\nprint(f\"Initial Temperature (from KE): {initial_temperature:.1f} K\")",
+      "output": "Initial Target Temperature: 90.0 K (0.0078 eV)\nInitial Kinetic Energy: 5.8141 eV\nInitial Temperature (from KE): 90.0 K"
+    },
+    {
+      "id": "code7",
+      "title": "Langevin NVT run: 2000 steps of 5 fs with logging and a trajectory file",
+      "code": "# Simulation parameters\ntime_step_fs = 5.0 # femtoseconds\ntime_step = time_step_fs * units.fs\n# Define picoseconds numerically based on femtoseconds\n# This 'ps' variable holds the value of 1 picosecond in ASE's internal time units\nps = 1000.0 * units.fs\ntotal_simulation_time_ps = 10.0 # picoseconds\ntotal_simulation_time = total_simulation_time_ps * ps # Total time in ASE units\nn_steps = int(total_simulation_time / time_step)\nlog_interval = 200 # Print status less often\ntraj_interval = 1000 # Save trajectory frame less often\ntraj_filename = 'lj_argon_nvt.traj'\n\nprint(f\"Simulation time step: {time_step_fs:.1f} fs ({time_step / units.fs:.3f} ASE time units)\")\nprint(f\"1 Picosecond equals: {ps:.3f} ASE time units\")\nprint(f\"Total simulation time: {total_simulation_time_ps:.1f} ps ({total_simulation_time:.3f} ASE time units)\")\nprint(f\"Number of steps: {n_steps}\")\n\n# Set up Langevin dynamics\nfriction_coeff = 0.01 / units.fs\ndyn = Langevin(atoms, timestep=time_step, temperature_K=target_temperature_K, friction=friction_coeff)\n\n# Function to print progress\ndef print_status(a=atoms):\n    \"\"\"Function called by the dynamics to print status.\"\"\"\n    step = dyn.get_number_of_steps()\n    if step % log_interval == 0: # Print only at log_interval\n        epot = a.get_potential_energy() / len(a)\n        ekin = a.get_kinetic_energy() / len(a)\n        # Ensure temperature calculation is safe (avoid division by zero if ekin is zero)\n        temp = ekin / (1.5 * units.kB) if ekin > 1e-9 else 0.0\n        # Calculate current time in picoseconds using the 'ps' variable defined earlier\n        current_time_ps = (step * time_step) / ps\n        print(f'Step: {step:6d}, Time: {current_time_ps:6.2f} ps, '\n              f'Epot/N: {epot:.4f} eV, Ekin/N: {ekin:.4f} eV, Temp: {temp:.1f} K')\n\n# Attach status printing\n# The dyn object will call print_status() at each step internally.\n# The check for log_interval is handled inside print_status.\ndyn.attach(print_status, interval=1) # Attach to be called every step\n\n# Set up trajectory saving\n# Check if file exists, delete if you want to overwrite cleanly\nif os.path.exists(traj_filename):\n    try:\n        os.remove(traj_filename)\n        print(f\"Removed existing trajectory file: {traj_filename}\")\n    except OSError as e:\n        print(f\"Error removing existing trajectory file {traj_filename}: {e}\")\n        # Decide if you want to exit or continue\n        # exit() or pass\n\n# Use a try-finally block to ensure the trajectory file is opened and closed properly\ntrajectory = None # Initialize trajectory to None\ntry:\n    trajectory = Trajectory(traj_filename, 'w', atoms)\n    # Attach trajectory writing with the specified interval\n    dyn.attach(trajectory.write, interval=traj_interval)\n\n    print(\"-\" * 60)\n    print(f\"Starting NVT simulation for {n_steps} steps...\")\n    print(f\"Target Temperature: {target_temperature_K:.1f} K\")\n    print(f\"Trajectory will be saved to: {traj_filename} every {traj_interval} steps.\")\n    print(f\"Status will be printed every {log_interval} steps.\")\n    print(\"-\" * 60)\n\n\n    # Run the dynamics!\n    sim_start_time = time.time()\n    dyn.run(n_steps)\n    sim_end_time = time.time()\n    print(\"-\" * 60)\n    print(f\"NVT simulation finished successfully in {sim_end_time - sim_start_time:.2f} seconds.\")\n    print(\"-\" * 60)\n\nexcept Exception as e:\n    sim_end_time = time.time()\n    print(\"-\" * 60)\n    print(f\"Error during simulation run after {sim_end_time - sim_start_time:.2f} seconds: {e}\")\n    import traceback\n    traceback.print_exc() # Print detailed traceback\n    print(\"-\" * 60)\n\nfinally:\n    # Important: Always close the trajectory file if it was opened\n    if trajectory is not None:\n        try:\n            trajectory.close()\n            print(\"Trajectory file closed.\")\n        except Exception as e:\n            print(f\"Error closing trajectory file: {e}\")",
+      "output": "Simulation time step: 5.0 fs (5.000 ASE time units)\n1 Picosecond equals: 98.227 ASE time units\nTotal simulation time: 10.0 ps (982.269 ASE time units)\nNumber of steps: 2000\n------------------------------------------------------------\nStarting NVT simulation for 2000 steps...\nTarget Temperature: 90.0 K\nTrajectory will be saved to: lj_argon_nvt.traj every 1000 steps.\nStatus will be printed every 200 steps.\n------------------------------------------------------------\nStep:      0, Time:   0.00 ps, Epot/N: -0.0698 eV, Ekin/N: 0.0116 eV, Temp: 90.0 K\nStep:    200, Time:   1.00 ps, Epot/N: -0.0615 eV, Ekin/N: 0.0120 eV, Temp: 92.7 K\nStep:    400, Time:   2.00 ps, Epot/N: -0.0617 eV, Ekin/N: 0.0113 eV, Temp: 87.7 K\nStep:    600, Time:   3.00 ps, Epot/N: -0.0615 eV, Ekin/N: 0.0109 eV, Temp: 84.6 K\nStep:    800, Time:   4.00 ps, Epot/N: -0.0605 eV, Ekin/N: 0.0121 eV, Temp: 93.5 K\nStep:   1000, Time:   5.00 ps, Epot/N: -0.0606 eV, Ekin/N: 0.0112 eV, Temp: 86.6 K\nStep:   1200, Time:   6.00 ps, Epot/N: -0.0604 eV, Ekin/N: 0.0112 eV, Temp: 86.5 K\nStep:   1400, Time:   7.00 ps, Epot/N: -0.0606 eV, Ekin/N: 0.0124 eV, Temp: 95.6 K\nStep:   1600, Time:   8.00 ps, Epot/N: -0.0601 eV, Ekin/N: 0.0115 eV, Temp: 88.6 K\nStep:   1800, Time:   9.00 ps, Epot/N: -0.0599 eV, Ekin/N: 0.0117 eV, Temp: 90.7 K\nStep:   2000, Time:  10.00 ps, Epot/N: -0.0610 eV, Ekin/N: 0.0111 eV, Temp: 86.1 K\n------------------------------------------------------------\nNVT simulation finished successfully in 120.06 seconds.\n------------------------------------------------------------\nTrajectory file closed."
+    },
+    {
+      "id": "code8",
+      "title": "Compute and plot g(r) of the final state with get_rdf",
+      "code": "# --- RDF Calculation ---\n# We need the final Atoms object from the simulation\n# The 'atoms' object should hold the final state after dyn.run()\n\n# Parameters for RDF calculation\nrmax = min(atoms.cell.lengths()) / 2.0 - 0.1 # Maximum distance (up to half the box size)\nnbins = 100 # Number of bins for the RDF histogram\n\nprint(f\"Calculating RDF up to rmax = {rmax:.2f} A with {nbins} bins...\")\n\ntry:\n    # get_rdf returns rdf values and corresponding bin centers (r)\n    rdf, r = get_rdf(atoms, rmax, nbins) # Use the final 'atoms' state\n\n    # Plot the RDF\n    plt.figure(figsize=(8, 5))\n    plt.plot(r, rdf)\n    plt.xlabel(\"Distance r (Å)\")\n    plt.ylabel(\"Radial Distribution Function g(r)\")\n    plt.title(f\"RDF for LJ Argon at T = {target_temperature_K:.0f} K (Final State)\")\n    plt.axhline(1.0, color='grey', linestyle='--', linewidth=1) # Reference line for ideal gas\n    plt.grid(True)\n    plt.show()\n\n    # Interpretation based on expected liquid state at 90K\n    print(\"Interpretation:\")\n    print(\"- Expect a strong peak near sigma (~3.4 A) representing the first neighbor shell.\")\n    print(\"- Expect subsequent peaks (oscillations) indicating short-range liquid order.\")\n    print(\"- Expect g(r) to approach 1 at larger distances.\")\n\nexcept Exception as e:\n    print(f\"Error calculating RDF: {e}\")\n    print(\"This might happen if the simulation state is unusual or ASE version differs.\")",
+      "output": "Calculating RDF up to rmax = 14.15 A with 100 bins..."
+    },
+    {
+      "id": "code9",
+      "title": "Python code 9",
+      "code": "from ase.io import read\nfrom ase.geometry.analysis import get_rdf\n\nframes = read('lj_argon_nvt.traj', index=':')   # every saved frame\nproduction = frames[1:]                          # skip the initial fcc lattice\n\nrdfs = []\nfor frame in production:\n    g, r = get_rdf(frame, rmax, nbins)\n    rdfs.append(g)\nrdf_avg = np.mean(rdfs, axis=0)\n\nplt.plot(r, rdf_avg, label=f\"average of {len(rdfs)} frames\")\nplt.axhline(1.0, color='grey', linestyle='--', linewidth=1)\nplt.xlabel(\"Distance r (Å)\")\nplt.ylabel(\"g(r)\")\nplt.legend()\nplt.show()",
+      "output": ""
+    },
+    {
+      "id": "code10",
+      "title": "ASE: Rahman’s state point and the 864-atom fcc box",
+      "code": "\"\"\"Recreate Rahman's 1964 liquid-argon MD with ASE (864 atoms, 94.4 K, 1.374 g/cm^3).\"\"\"\nimport time\nimport numpy as np\nfrom ase import units\nfrom ase.build import bulk\nfrom ase.calculators.lj import LennardJones\nfrom ase.md.langevin import Langevin\nfrom ase.md.verlet import VelocityVerlet\nfrom ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary\nfrom ase.neighborlist import neighbor_list\n\n# --- Rahman's state point ---------------------------------------------------\nsigma, eps_K, mass = 3.4, 120.0, 39.948          # A, K, amu\nepsilon = eps_K * units.kB                       # eV\nT_target, rho_gcc, N_cells = 94.4, 1.374, 6      # K, g/cm^3, 6x6x6 fcc cells -> 864 atoms\ndt_fs = 10.0                                     # 1e-14 s\nrc = 2.5 * sigma                                 # our choice\n\nn_per_A3 = rho_gcc / (mass * 1.66053906660e-24) * 1e-24\na = (4.0 / n_per_A3) ** (1.0 / 3.0)\natoms = bulk(\"Ar\", \"fcc\", a=a, cubic=True).repeat((N_cells,) * 3)\natoms.pbc = True\nL = atoms.cell[0, 0]\nprint(f\"N = {len(atoms)}, a = {a:.4f} A, L = {L:.3f} A = {L/sigma:.3f} sigma, rho = {len(atoms)/L**3:.5f} A^-3\")\natoms.calc = LennardJones(sigma=sigma, epsilon=epsilon, rc=rc, smooth=False)",
+      "output": "N = 864, a = 5.7802 A, L = 34.681 A = 10.200 sigma, rho = 0.02071 A^-3"
+    },
+    {
+      "id": "code11",
+      "title": "ASE: melt, cool, then 30 ps in the NVE ensemble",
+      "code": "seed = np.random.default_rng(1964)\n# 1) melt the lattice hot, 2) cool to 94.4 K, 3) NVE production\nMaxwellBoltzmannDistribution(atoms, temperature_K=300, rng=seed); Stationary(atoms)\nt0 = time.time()\ndyn = Langevin(atoms, dt_fs * units.fs, temperature_K=300, friction=0.01 / units.fs, rng=seed)\ndyn.run(300)       # 3 ps melt\ndyn = Langevin(atoms, dt_fs * units.fs, temperature_K=T_target, friction=0.01 / units.fs, rng=seed)\ndyn.run(500)       # 5 ps cool/equilibrate\nprint(f\"equilibration done in {time.time()-t0:.1f} s, T = {atoms.get_temperature():.1f} K\")\n\n# rescale to exactly 94.4 K and switch to NVE\np = atoms.get_momenta(); atoms.set_momenta(p * np.sqrt(T_target / atoms.get_temperature()))\nnve = VelocityVerlet(atoms, dt_fs * units.fs)\n\nnsteps, every_rdf = 3000, 20\npos = np.empty((nsteps + 1, len(atoms), 3)); vel = np.empty_like(pos)\nTs, Es = [], []\nrmax, nb = L / 2 - 0.05, 200\nhist = np.zeros(nb); nframes = 0\ndef record(i):\n    global nframes\n    pos[i] = atoms.get_positions(); vel[i] = atoms.get_velocities() / (units.Ang / units.fs)  # A/fs\n    if i % every_rdf == 0:\n        d = neighbor_list(\"d\", atoms, rmax)\n        hist[:] += np.histogram(d, bins=nb, range=(0, rmax))[0]; nframes += 1\n    Ts.append(atoms.get_temperature()); Es.append((atoms.get_potential_energy(), atoms.get_kinetic_energy()))\nrecord(0)\nfor i in range(1, nsteps + 1):\n    nve.run(1); record(i)\nprint(f\"NVE run done: {nsteps} steps = {nsteps*dt_fs/1000:.0f} ps in {time.time()-t0:.1f} s total\")\nEs = np.array(Es); Etot = Es.sum(1)\nprint(f\"<T> = {np.mean(Ts):.1f} +- {np.std(Ts):.1f} K;  E_tot drift = {Etot[-1]-Etot[0]:+.4f} eV over {nsteps} steps (std {Etot.std():.4f} eV)\")\nprint(f\"Epot/N = {Es[:,0].mean()/len(atoms):.5f} eV\")",
+      "output": "equilibration done in 120.3 s, T = 91.0 K\nNVE run done: 3000 steps = 30 ps in 726.5 s total\n<T> = 94.3 +- 1.7 K;  E_tot drift = +0.0021 eV over 3000 steps (std 0.0005 eV)\nEpot/N = -0.05134 eV"
+    },
+    {
+      "id": "code12",
+      "title": "Analysis: g(r), VACF, MSD and two estimates of D",
+      "code": "# --- g(r) ---------------------------------------------------------------------\nedges = np.linspace(0, rmax, nb + 1); r = 0.5 * (edges[1:] + edges[:-1])\nshell = 4 / 3 * np.pi * (edges[1:] ** 3 - edges[:-1] ** 3)\ng = hist / (nframes * len(atoms) * (len(atoms) / L**3) * shell)\nk = g.argmax(); print(f\"g(r): first peak r = {r[k]:.2f} A, g = {g[k]:.2f}\")\nkmin = k + np.argmin(g[k:k + 40]); cn = np.sum(4*np.pi*(len(atoms)/L**3)*g[:kmin+1]*r[:kmin+1]**2*(edges[1]-edges[0]))\nprint(f\"first minimum r = {r[kmin]:.2f} A, coordination number = {cn:.1f}\")\n\n# --- VACF (A/fs -> reduced to C(0)=1) and MSD -----------------------------------\nM = pos.shape[0]; nlag = 400  # 4 ps\nv = vel.reshape(M, -1)\nf = np.fft.rfft(v, n=2 * M, axis=0); ac = np.fft.irfft(f * np.conj(f), axis=0)[:nlag].sum(1)\nac /= (M - np.arange(nlag)) ; C = ac / ac[0]\nt_ps = np.arange(nlag) * dt_fs / 1000\nkmin_v = C.argmin(); print(f\"VACF: minimum {C[kmin_v]:.3f} at t = {t_ps[kmin_v]:.2f} ps; first zero crossing at {t_ps[np.argmax(C<0)]:.2f} ps\")\n# <v(0).v(t)> per atom is ac / N (ac sums over all 3N components); 1 A^2/fs = 0.1 cm^2/s\nN = len(atoms)\nD_gk = (ac[0] / N / 3.0) * np.trapz(C, dx=dt_fs) * 0.1\nlags = np.arange(1, nlag); msd = np.array([np.mean(np.sum((pos[l:] - pos[:-l]) ** 2, axis=2)) for l in lags])\ndef D_from_msd(P):\n    m = np.array([np.mean(np.sum((P[l:] - P[:-l]) ** 2, axis=2)) for l in lags])\n    sel = (lags * dt_fs / 1000 >= 1.0) & (lags * dt_fs / 1000 <= 3.0)\n    return np.polyfit(lags[sel] * dt_fs, m[sel], 1)[0] / 6.0 * 0.1      # cm^2/s\nD_msd = D_from_msd(pos)\nblocks = [D_from_msd(pos[i * 1000:(i + 1) * 1000 + 1]) for i in range(3)]  # three 10 ps blocks\nerr = np.std(blocks, ddof=1) / np.sqrt(3)\nprint(f\"D (Einstein, MSD slope 1-3 ps)    = {D_msd*1e5:.2f} x 1e-5 cm^2/s  (3 blocks of 10 ps: {np.mean(blocks)*1e5:.2f} +- {err*1e5:.2f})\")\nprint(f\"D (Green-Kubo, VACF integral 4 ps) = {D_gk*1e5:.2f} x 1e-5 cm^2/s\")\nprint(\"Rahman 1964: D = 2.43 x 1e-5 cm^2/s (15% below experiment)\")",
+      "output": "g(r): first peak r = 3.67 A, g = 2.84\nfirst minimum r = 5.23 A, coordination number = 12.3\nVACF: minimum -0.090 at t = 0.43 ps; first zero crossing at 0.31 ps\nD (Einstein, MSD slope 1-3 ps)    = 2.43 x 1e-5 cm^2/s  (3 blocks of 10 ps: 2.44 +- 0.05)\nD (Green-Kubo, VACF integral 4 ps) = 2.46 x 1e-5 cm^2/s\nRahman 1964: D = 2.43 x 1e-5 cm^2/s (15% below experiment)"
+    }
+  ]
+}

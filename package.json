@@ -1,0 +1,14 @@
+{
+  "name": "md-folio-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D hardcover edition of Molecular Dynamics Tutorial for Beginners powered by Folio.",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "start": "node server.js",
+    "build:books": "node tools/md-to-3d-book.mjs --all"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

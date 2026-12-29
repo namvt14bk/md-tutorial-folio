@@ -1,0 +1,130 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 6 · Umbrella Sampling and PMF Reconstruction",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-06",
+  "htmlFile": "modules/06-umbrella.html",
+  "pages": 16,
+  "volumePages": 227,
+  "pdfFile": "assets/books/md-06/book.pdf",
+  "outline": [
+    {
+      "title": "Module 6: Umbrella Sampling and PMF Reconstruction",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Setup",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "The idea behind biasing",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Lab 6.1: Bias potential explorer",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "Harmonic umbrellas",
+      "page": 5,
+      "depth": 0
+    },
+    {
+      "title": "Running umbrella sampling",
+      "page": 6,
+      "depth": 0
+    },
+    {
+      "title": "Lab 6.2: Multi-window umbrella sampling",
+      "page": 7,
+      "depth": 1
+    },
+    {
+      "title": "Lab 6.3: Watch the umbrella windows sample",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "PMF reconstruction with WHAM",
+      "page": 10,
+      "depth": 0
+    },
+    {
+      "title": "Lab 6.4: WHAM reconstruction of the PMF",
+      "page": 13,
+      "depth": 1
+    },
+    {
+      "title": "Lab 6.5: Convergence of the PMF with increasing data",
+      "page": 14,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Imports and plotting style",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\nimport warnings\n\nfrom md_tutorial.potentials import potential_dw, force_dw\nfrom md_tutorial.integrators import velocity_verlet_langevin\n\nplt.style.use('seaborn-v0_8-darkgrid')\nplt.rcParams['figure.figsize'] = (6, 4)\nplt.rcParams['lines.linewidth'] = 2\n\nk_B = 1.0",
+      "output": ""
+    },
+    {
+      "id": "code2",
+      "title": "Bias potential, bias force and the umbrella Langevin integrator",
+      "code": "# Bias potential and force for umbrella sampling\ndef potential_bias_us(x, k_us, x0_us):\n    \"\"\"Harmonic umbrella sampling bias potential energy.\"\"\"\n    return 0.5 * k_us * (x - x0_us)**2\n\n\ndef force_bias_us(x, k_us, x0_us):\n    \"\"\"Force from harmonic umbrella sampling bias.\"\"\"\n    return -k_us * (x - x0_us)\n\n\ndef Velocity_verlet_langevin_US(x_curr, v_curr, mass, dt, gamma, target_temp,\n                                 force_physical_func, force_bias_func,\n                                 physical_args={}, bias_args={}):\n    \"\"\"\n    Langevin dynamics (BAOAB) with physical + bias forces for umbrella sampling.\n    \"\"\"\n    f_phys_curr = force_physical_func(x_curr, **physical_args)\n    f_bias_curr = force_bias_func(x_curr, **bias_args)\n    f_total_curr = f_phys_curr + f_bias_curr\n\n    v_half_b = v_curr + (f_total_curr / mass) * (dt / 2.0)\n    x_half_a = x_curr + v_half_b * (dt / 2.0)\n\n    c1 = np.exp(-gamma * dt)\n    c2 = np.sqrt(k_B * max(0, target_temp) * (1.0 - c1**2) / mass)\n    random_kick = np.random.normal(0, 1)\n    v_half_o = c1 * v_half_b + c2 * random_kick\n\n    x_new = x_half_a + v_half_o * (dt / 2.0)\n\n    f_phys_new = force_physical_func(x_new, **physical_args)\n    f_bias_new = force_bias_func(x_new, **bias_args)\n    f_total_new = f_phys_new + f_bias_new\n\n    v_new = v_half_o + (f_total_new / mass) * (dt / 2.0)\n    return x_new, v_new\n\n\nprint(\"Umbrella sampling bias functions defined.\")",
+      "output": "Umbrella sampling bias functions defined."
+    },
+    {
+      "id": "code3",
+      "title": "Double-well and simulation parameters",
+      "code": "# Double-well and simulation parameters\na_dw = 1.0\nb_dw = 4.0\ntemperature = 1.0\nminima_pos = np.sqrt(b_dw / (2 * a_dw))\nminima_val = potential_dw(minima_pos, a=a_dw, b=b_dw)\nbarrier_top_val = potential_dw(0, a=a_dw, b=b_dw)\nbarrier_height = barrier_top_val - minima_val\n\nprint(f\"Double-well barrier height: {barrier_height:.2f}\")",
+      "output": "Double-well barrier height: 4.00"
+    },
+    {
+      "id": "code4",
+      "title": "Umbrella sampling parameters",
+      "code": "# Umbrella Sampling Parameters\nnum_windows = 10 # Number of umbrella windows <- change this to check the effets\nk_us = 60       # Umbrella spring constant <- change this to check the effets\n# for this case best tested one: num_windows = 10 and k_us = 60\nwindow_centers = np.linspace(-2.0, 2.0, num_windows) # Window center positions\n\nprint(f\"Umbrella window centers (x0): {window_centers}\")\nprint(f\"Umbrella spring constant (k_us): {k_us}\")\n\n# Simulation parameters per window\nmass = 1.0\ndt = 0.01\ngamma = 1.0\ntarget_temp_us = barrier_height * 0.1 # Temperature relative to barrier\ntemperature = target_temp_us # Set global temperature for WHAM\nn_steps_per_window = 100000 # Steps per window (adjust as needed)\nrecord_stride = 20 # Record less frequently to reduce correlation\nn_recorded_per_window = n_steps_per_window // record_stride\nburn_in_steps = 10000 # Steps to discard for equilibration\nn_burn_in_recorded = burn_in_steps // record_stride\n\nprint(f\"Target Temperature: {temperature:.2f}\")\nprint(f\"Steps per window: {n_steps_per_window}, Record stride: {record_stride}\")\nprint(f\"Recorded steps per window (after burn-in): {n_recorded_per_window - n_burn_in_recorded}\")\n\n# Data storage for all windows\nall_positions_list = [] # List to hold position arrays from each window (including burn-in)",
+      "output": "Umbrella window centers (x0): [-2.         -1.55555556 -1.11111111 -0.66666667 -0.22222222  0.22222222\n  0.66666667  1.11111111  1.55555556  2.        ]\nUmbrella spring constant (k_us): 60\nTarget Temperature: 0.40\nSteps per window: 100000, Record stride: 20\nRecorded steps per window (after burn-in): 4500"
+    },
+    {
+      "id": "code5",
+      "title": "Run all umbrella windows",
+      "code": "# --- Run Umbrella Sampling Simulations ---\n\nprint(f\"Running {num_windows} Umbrella Sampling windows...\")\n\nfor i, center in enumerate(window_centers):\n    print(f\"  Running window {i+1}/{num_windows} centered at x0 = {center:.2f}\")\n\n    # Array to store positions for this window\n    positions_window = np.zeros(n_recorded_per_window)\n    record_index = 0\n\n    # Initial conditions for this window\n    x_curr = center # Start near the window center\n    v_curr = 0.0    # Start at rest\n\n    # Define bias arguments for this window\n    current_bias_args = {'k_us': k_us, 'x0_us': center}\n    current_physical_args = {'a': a_dw, 'b': b_dw}\n\n    # Simulation loop for this window\n    for step in range(n_steps_per_window):\n        x_curr, v_curr = Velocity_verlet_langevin_US(\n            x_curr, v_curr, mass, dt, gamma, target_temp_us,\n            force_dw, force_bias_us,\n            physical_args=current_physical_args, bias_args=current_bias_args\n        )\n\n        # Record position\n        if step % record_stride == 0:\n            if record_index < n_recorded_per_window:\n                positions_window[record_index] = x_curr\n                record_index += 1\n\n    # Store the recorded positions for this window (including burn-in)\n    all_positions_list.append(positions_window)\n\nprint(f\"Umbrella Sampling simulations finished. Collected data for {len(all_positions_list)} windows.\")\n\n# Discard burn-in period from each window's data\nall_positions_production = [pos[n_burn_in_recorded:] for pos in all_positions_list]\nn_i = np.array([len(pos) for pos in all_positions_production]) # Number of production samples per window i\nprint(f\"Number of production samples per window (n_i): {n_i}\")\n\n# Check if any windows have zero production samples\nif np.any(n_i == 0):\n    print(\"\\nWarning: Some windows have zero production samples after burn-in!\")\n    # Optionally filter out windows with zero samples here if needed\n    # valid_windows_mask = n_i > 0\n    # ... filter window_centers, k_us, n_i, all_positions_production ...\n    # num_windows = len(window_centers) # Update num_windows",
+      "output": "Running 10 Umbrella Sampling windows...\n  Running window 1/10 centered at x0 = -2.00\n  Running window 2/10 centered at x0 = -1.56\n  Running window 3/10 centered at x0 = -1.11\n  Running window 4/10 centered at x0 = -0.67\n  Running window 5/10 centered at x0 = -0.22\n  Running window 6/10 centered at x0 = 0.22\n  Running window 7/10 centered at x0 = 0.67\n  Running window 8/10 centered at x0 = 1.11\n  Running window 9/10 centered at x0 = 1.56\n  Running window 10/10 centered at x0 = 2.00\nUmbrella Sampling simulations finished. Collected data for 10 windows.\nNumber of production samples per window (n_i): [4500 4500 4500 4500 4500 4500 4500 4500 4500 4500]"
+    },
+    {
+      "id": "code6",
+      "title": "Prepare N_ij, n_i and reduced bias energies; plot biased histograms",
+      "code": "# --- Prepare Data for Custom WHAM ---\n\n# Define bins for the global histogram\nn_bins_global = 100\n# Determine range from all production data\nmin_x_data = min(np.min(pos) for pos in all_positions_production if len(pos)>0) - 0.1\nmax_x_data = max(np.max(pos) for pos in all_positions_production if len(pos)>0) + 0.1\nbin_edges_global = np.linspace(min_x_data, max_x_data, n_bins_global + 1)\nbin_centers_global = 0.5 * (bin_edges_global[1:] + bin_edges_global[:-1])\nprint(f\"Global histogram range: {min_x_data:.2f} to {max_x_data:.2f}\")\n\n# Calculate N_ij (counts per window i in global bin j)\nN_ij = np.zeros((num_windows, n_bins_global), dtype=int)\nfor i in range(num_windows):\n    if n_i[i] > 0: # Only histogram windows with data\n        counts, _ = np.histogram(all_positions_production[i], bins=bin_edges_global)\n        N_ij[i, :] = counts\n\n# n_i (total samples per window) is already calculated\n\n# Calculate reduced bias energy V_bias_i(x_j) / (kB*T)\n# Bias energy = 0.5 * k_us * (x_j - x0_i)^2\nreduced_bias_energies_ij = np.zeros((num_windows, n_bins_global))\nbeta = 1.0 / (k_B * temperature) # Inverse temperature\nfor i in range(num_windows):\n    center_i = window_centers[i]\n    V_bias_i_j = potential_bias_us(bin_centers_global, k_us=k_us, x0_us=center_i)\n    reduced_bias_energies_ij[i, :] = beta * V_bias_i_j\n\nprint(\"Data prepared for custom WHAM:\")\nprint(f\"Counts matrix N_ij shape: {N_ij.shape}\")\nprint(f\"Total samples per window n_i shape: {n_i.shape}\")\nprint(f\"Reduced bias energies shape: {reduced_bias_energies_ij.shape}\")\n\n# --- Visualize Biased Histograms (Optional but Recommended) ---\n# plt.figure(figsize=(12, 7))\nplot_hist_success = False\nfor i in range(num_windows):\n    if n_i[i] > 0: # Only plot windows with data\n        # Normalize counts to probability density for plotting\n        bin_width = bin_edges_global[1] - bin_edges_global[0]\n        density = N_ij[i, :] / (n_i[i] * bin_width)\n        plt.plot(bin_centers_global, density, label=f'Win {i+1} (x0={window_centers[i]:.1f})', alpha=0.6)\n        plot_hist_success = True\n\nif plot_hist_success:\n    plt.title(\"Biased Histograms from Umbrella Sampling Windows (Production Data)\")\n    plt.xlabel(\"Position (x)\")\n    plt.ylabel(\"Probability Density P_i(x) (Biased)\")\n    # plt.legend() # Legend might be too crowded\n    plt.grid(True)\n    plt.show()\n    print(\"Observe the overlap between adjacent window histograms.\")\n    print(\"This overlap is crucial for WHAM to connect the windows.\")\nelse:\n    print(\"Skipping histogram plot as no windows had sufficient production data.\")",
+      "output": "Global histogram range: -2.18 to 2.16\nData prepared for custom WHAM:\nCounts matrix N_ij shape: (10, 100)\nTotal samples per window n_i shape: (10,)\nReduced bias energies shape: (10, 100)\nObserve the overlap between adjacent window histograms.\nThis overlap is crucial for WHAM to connect the windows."
+    },
+    {
+      "id": "code7",
+      "title": "WHAM solver (wrapper around md_tutorial.wham.run_wham)",
+      "code": "from md_tutorial.wham import run_wham as _run_wham\n\ndef run_wham(N_ij, n_i, reduced_bias_energies_ij, max_iter=10000, tolerance=1e-7, verbose=True):\n    \"\"\"\n    Wrapper around the package WHAM solver to match the API used in this module.\n    \"\"\"\n    P_j, f_i, _ = _run_wham(N_ij, n_i, reduced_bias_energies_ij, max_iter=max_iter, tol=tolerance, verbose=verbose)\n    return P_j, f_i\n\nprint(\"WHAM solver imported from md_tutorial.\")",
+      "output": "Custom WHAM function defined."
+    },
+    {
+      "id": "code8",
+      "title": "Run WHAM and print the free-energy offsets",
+      "code": "# --- Run Custom WHAM ---\n# Ensure n_i has no zeros if filtering wasn't done earlier, WHAM needs >0 samples\nif np.any(n_i <= 0):\n    print(\"Error: Some windows have zero production samples. Cannot run WHAM.\")\n    P_j_wham = None\n    f_i_wham = None\nelse:\n    P_j_wham, f_i_wham = run_wham(\n        N_ij, n_i, reduced_bias_energies_ij,\n        max_iter=5000, tolerance=1e-5, verbose=True\n    )\n\nif P_j_wham is not None:\n    print(\"\\nConverged Free Energy Offsets (f_i / kT):\")\n    print(f_i_wham)\nelse:\n    print(\"\\nWHAM calculation failed or did not produce results.\")",
+      "output": "Starting WHAM iterations...\n  Iter 1, Max Delta f_i: 4.6856e-01\n  Iter 101, Max Delta f_i: 1.2797e-02\n  Iter 201, Max Delta f_i: 8.4642e-03\n  Iter 301, Max Delta f_i: 6.4266e-03\n  Iter 401, Max Delta f_i: 4.8577e-03\n  Iter 501, Max Delta f_i: 3.6775e-03\n  Iter 601, Max Delta f_i: 2.7905e-03\n  Iter 701, Max Delta f_i: 2.1211e-03\n  Iter 801, Max Delta f_i: 1.6142e-03\n  Iter 901, Max Delta f_i: 1.2295e-03\n  Iter 1001, Max Delta f_i: 9.3707e-04\n  Iter 1101, Max Delta f_i: 7.1457e-04\n  Iter 1201, Max Delta f_i: 5.4518e-04\n  Iter 1301, Max Delta f_i: 4.1616e-04\n  Iter 1401, Max Delta f_i: 3.1786e-04\n  Iter 1501, Max Delta f_i: 2.4294e-04\n  Iter 1601, Max Delta f_i: 1.8583e-04\n  Iter 1701, Max Delta f_i: 1.4229e-04\n  Iter 1801, Max Delta f_i: 1.0942e-04\n  Iter 1901, Max Delta f_i: 8.4562e-05\n  Iter 2001, Max Delta f_i: 6.5569e-05\n  Iter 2101, Max Delta f_i: 5.1046e-05\n  Iter 2201, Max Delta f_i: 3.9931e-05\n  Iter 2301, Max Delta f_i: 3.1416e-05\n  Iter 2401, Max Delta f_i: 2.4884e-05\n  Iter 2501, Max Delta f_i: 1.9865e-05\n  Iter 2601, Max Delta f_i: 1.6002e-05\n  Iter 2701, Max Delta f_i: 1.3022e-05\n  Iter 2801, Max Delta f_i: 1.0715e-05\nWHAM converged after 2838 iterations.\n\nConverged Free Energy Offsets (f_i / kT):\n[ 0.         -6.61250169 -5.85711462 -1.51256539  2.0174466   2.04143536\n -1.65567042 -5.68142935 -6.64075614 -0.05318298]"
+    },
+    {
+      "id": "code9",
+      "title": "Compute the PMF from P_j and compare with the analytical potential",
+      "code": "# --- Calculate PMF from WHAM Probability ---\npmf_wham = None\nif P_j_wham is not None:\n    # Calculate PMF = -kT * ln(P_j)\n    # Avoid log(0) for bins with zero probability\n    pmf_wham = np.full_like(P_j_wham, np.inf) # Initialize with infinity\n    valid_bins_pmf = P_j_wham > 1e-12\n    with warnings.catch_warnings():\n        warnings.simplefilter(\"ignore\", category=RuntimeWarning)\n        pmf_wham[valid_bins_pmf] = -k_B * temperature * np.log(P_j_wham[valid_bins_pmf])\n\n    # Shift PMF so its minimum is zero\n    min_pmf_val = np.min(pmf_wham[np.isfinite(pmf_wham)])\n    if np.isfinite(min_pmf_val):\n        pmf_wham -= min_pmf_val\n        print(f\"\\nPMF calculated. Min value shifted to 0.\")\n    else:\n        print(\"\\nWarning: Could not find finite minimum PMF value. PMF might be invalid.\")\n        pmf_wham = None # Mark as invalid\n\n\n# --- Plot Reconstructed PMF ---\n\n# Calculate analytical potential shifted to have minimum at 0\nanalytical_potential_dw_plot = potential_dw(bin_centers_global, a=a_dw, b=b_dw)\nanalytical_potential_dw_plot -= minima_val # Shift minimum to zero\n\n# Plot analytical potential\nplt.plot(bin_centers_global, analytical_potential_dw_plot, 'r--', linewidth=2.5, label=\"Target PMF (Analytical Potential)\")\n\n# Plot custom WHAM PMF if available\nif pmf_wham is not None:\n    plt.plot(bin_centers_global, pmf_wham, 'bo-', markersize=5, label=\"PMF from US + Custom WHAM\")\n    # Estimate barrier height from calculated PMF\n    barrier_region_mask = (bin_centers_global > -minima_pos * 0.5) & (bin_centers_global < minima_pos * 0.5)\n    if np.any(barrier_region_mask & np.isfinite(pmf_wham)):\n         pmf_barrier_max = np.max(pmf_wham[barrier_region_mask & np.isfinite(pmf_wham)])\n         print(f\"PMF Barrier Height (Custom WHAM, approx): {pmf_barrier_max:.2f}\")\n    else:\n         print(\"Could not estimate PMF barrier height (no finite points in barrier region).\")\nelse:\n    plt.text(0, barrier_height / 2, \"PMF Calculation Failed or Skipped.\", ha='center', color='red', fontsize=12)\n\n\nplt.xlabel(\"Position (x)\")\nplt.ylabel(\"Free Energy / Potential (shifted, $k_B T$ units)\")\nplt.title(\"PMF from Umbrella Sampling + Custom WHAM vs Analytical Potential\")\nplt.ylim(-1, barrier_height * 1.5 if barrier_height > 0 else 5) # Adjust ylim\nplt.legend()\nplt.grid(True)\nplt.show()\n\nprint(\"Compare the blue line (PMF from simulation) to the red dashed line (analytical potential).\")\nprint(\"Ideally, they should match closely, demonstrating successful reconstruction across the barrier.\")",
+      "output": "PMF calculated. Min value shifted to 0.\nPMF Barrier Height (Custom WHAM, approx): 4.01\nCompare the blue line (PMF from simulation) to the red dashed line (analytical potential).\nIdeally, they should match closely, demonstrating successful reconstruction across the barrier."
+    },
+    {
+      "id": "code10",
+      "title": "WHAM on growing subsets of each window",
+      "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\n# --- Setup ---\nmax_frames = min(len(p) for p in all_positions_production)\nnsteps = 200\nstep_size  = max(1, max_frames // nsteps)\nsteps      = list(range(step_size, max_frames+1, step_size))\nif steps[-1] != max_frames:\n    steps.append(max_frames)\n\n# Precompute target indices\nmin1_pos    = -np.sqrt(b_dw / (2 * a_dw))\nmin2_pos    =  np.sqrt(b_dw / (2 * a_dw))\nbarrier_pos =  0.0\n\nidx_min1    = np.argmin(np.abs(bin_centers_global - min1_pos))\nidx_min2    = np.argmin(np.abs(bin_centers_global - min2_pos))\nidx_barrier = np.argmin(np.abs(bin_centers_global - barrier_pos))\n\n# Containers\ndeltaG_minima       = []\ndeltaG_barrier_min1 = []\ndeltaG_barrier_min2 = []\n\n# --- Convergence loop ---\nfor M in steps:\n    # build counts up to frame M for each window\n    N_ij_M = np.array([\n        np.histogram(pos[:M], bins=bin_edges_global)[0]\n        for pos in all_positions_production\n    ])\n    n_i_M = N_ij_M.sum(axis=1)\n\n    # run WHAM\n    P_j_M, _ = run_wham(N_ij_M, n_i_M, reduced_bias_energies_ij,\n                        max_iter=10000, tolerance=1e-4,verbose=False)\n\n    # compute PMF\n    pmf_M = -k_B * temperature * np.log(P_j_M + 1e-18)\n\n    # record free‐energy differences\n    deltaG_minima.append       (pmf_M[idx_min2]    - pmf_M[idx_min1])\n    deltaG_barrier_min1.append (pmf_M[idx_barrier] - pmf_M[idx_min1])\n    deltaG_barrier_min2.append (pmf_M[idx_barrier] - pmf_M[idx_min2])\n\n# --- Plot ---\nplt.figure()\nplt.plot(steps, deltaG_minima,       'o-', label='ΔG between minima')\nplt.plot(steps, deltaG_barrier_min1, 's-', label='Barrier from min1')\nplt.plot(steps, deltaG_barrier_min2, '^-', label='Barrier from min2')\n\nplt.axhline(0, linestyle='--', color='k', label='Actual ΔG (0)')\nplt.axhline(barrier_height, linestyle='--', color='r',\n            label=f'Actual barrier ({barrier_height:.2f})')\n\nplt.xlabel('Frames per window')\nplt.ylabel('Free‐energy difference ($k_B T$)')\nplt.title('Convergence of PMF with increasing data')\nplt.legend()\nplt.grid(True)\nplt.show()",
+      "output": "Font 'default' does not have a glyph for '\\u2010' [U+2010], substituting with a dummy symbol.\nFont 'default' does not have a glyph for '\\u2010' [U+2010], substituting with a dummy symbol."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 9 · Building a Water Model: Bonded Terms and SPC",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-09",
+  "htmlFile": "modules/09-water-model.html",
+  "pages": 12,
+  "volumePages": 228,
+  "pdfFile": "assets/books/md-09/book.pdf",
+  "outline": [
+    {
+      "title": "Module 9: Building a Water Model: Bonded Terms and SPC",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "From atoms to molecules",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "The bond term",
+      "page": 3,
+      "depth": 0
+    },
+    {
+      "title": "Lab 9.1: An O–H bond as a spring: frequency and time step",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "The angle term",
+      "page": 5,
+      "depth": 0
+    },
+    {
+      "title": "Lab 9.2: Vibrations of a flexible H₂O molecule: Fourier transform of an MD run",
+      "page": 6,
+      "depth": 1
+    },
+    {
+      "title": "Charges and Lennard-Jones",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Running water in ASE",
+      "page": 8,
+      "depth": 0
+    },
+    {
+      "title": "Lab 9.3: A box of liquid water in your browser",
+      "page": 10,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "ASE: vibrational modes of one SPC/Fw molecule (needs water_ase.py, see Lesson 5)",
+      "code": "import numpy as np\nfrom ase import Atoms, units\nfrom ase.vibrations import Vibrations\nfrom water_ase import Water3Site, MODELS\n\npar = MODELS[\"spcfw\"]\nh = np.radians(par[\"theta\"]) / 2\nmol = Atoms(\"OHH\", positions=[[0, 0, 0],\n                              [par[\"rOH\"] * np.sin(h), par[\"rOH\"] * np.cos(h), 0],\n                              [-par[\"rOH\"] * np.sin(h), par[\"rOH\"] * np.cos(h), 0]],\n            cell=[24, 24, 24], pbc=True)\nmol.center()\nmol.calc = Water3Site(\"spcfw\")\nprint(f\"energy of the relaxed geometry: {mol.get_potential_energy():.6f} eV (bonded part = {mol.calc.parts['bond'] + mol.calc.parts['angle']:.6f} eV)\")\nvib = Vibrations(mol, name=\"tmp_vib\", delta=0.01)\nvib.run()\nfreqs = vib.get_frequencies()\nfor i, f in enumerate(freqs):\n    print(f\"mode {i}: {f.real:9.1f} cm^-1\" if abs(f.imag) < 1e-6 else f\"mode {i}: {f.imag:9.1f}i cm^-1\")\nvib.clean()",
+      "output": "energy of the relaxed geometry: -0.000460 eV (bonded part = 0.000000 eV)\nmode 0:      16.7i cm^-1\nmode 1:       1.7i cm^-1\nmode 2:       0.0i cm^-1\nmode 3:       0.1 cm^-1\nmode 4:      17.0 cm^-1\nmode 5:      24.2 cm^-1\nmode 6:    1370.9 cm^-1\nmode 7:    3587.4 cm^-1\nmode 8:    3671.3 cm^-1"
+    },
+    {
+      "id": "code2",
+      "title": "Python code 2",
+      "code": "# inside Water3Site.calculate(): bonded terms of the flexible model, vectorised over all molecules\nkb, kt, r0, t0 = p[\"kb\"], p[\"ktheta\"], p[\"rOH\"], np.radians(p[\"theta\"])\nv1, v2 = R[:, 1] - R[:, 0], R[:, 2] - R[:, 0]            # O->H1 and O->H2 for every molecule\nr1, rb = np.linalg.norm(v1, axis=1), np.linalg.norm(v2, axis=1)\ne1, e2 = v1 / r1[:, None], v2 / rb[:, None]\ne_b = 0.5 * kb * ((r1 - r0) ** 2 + (rb - r0) ** 2).sum()  # bond energy\nf1, f2 = -kb * (r1 - r0), -kb * (rb - r0)                 # bond forces\nF[:, 1] += f1[:, None] * e1; F[:, 0] -= f1[:, None] * e1\nF[:, 2] += f2[:, None] * e2; F[:, 0] -= f2[:, None] * e2\ncth = np.clip((e1 * e2).sum(1), -0.999999, 0.999999); th = np.arccos(cth); sth = np.sqrt(1 - cth ** 2)\ndth = th - t0; e_a = 0.5 * kt * (dth ** 2).sum()           # angle energy\npref = kt * dth / sth                                      # -dV/dcos(theta)\ng1 = pref[:, None] * (e2 - cth[:, None] * e1) / r1[:, None]\ng2 = pref[:, None] * (e1 - cth[:, None] * e2) / rb[:, None]\nF[:, 1] += g1; F[:, 2] += g2; F[:, 0] -= g1 + g2",
+      "output": ""
+    },
+    {
+      "id": "code3",
+      "title": "ASE: rigid SPC/E, 64 molecules, 2 fs steps — run as python m9_boxes.py spce 64 2.0 1500 150",
+      "code": "import time, sys\nimport numpy as np\nfrom ase import units\nfrom ase.md.langevin import Langevin\nfrom ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary\nfrom ase.optimize import FIRE\nfrom water_ase import Water3Site, water_box, rigid_constraint\n\nmodel, nmol, dt_fs, n_steps, every = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])\nkJ = 96.4853                                    # eV -> kJ/mol\natoms = water_box(model, nmol, density_gcc=0.997, seed=11)\natoms.calc = Water3Site(model)\nL = atoms.cell[0, 0]\nprint(f\"{model}: {nmol} molecules, {len(atoms)} atoms, box {L:.3f} A, density {nmol * 18.01528 / 0.602214076 / L**3:.3f} g/cm^3\")\nif model != \"spcfw\":\n    atoms.set_constraint(rigid_constraint(nmol, model))\nprint(f\"E before minimisation: {atoms.get_potential_energy() / nmol * kJ:.2f} kJ/mol per molecule\")\nFIRE(atoms, logfile=None).run(fmax=0.3, steps=300)\nprint(f\"E after minimisation:  {atoms.get_potential_energy() / nmol * kJ:.2f} kJ/mol per molecule, max |F| = {abs(atoms.get_forces()).max():.2f} eV/A\")\nMaxwellBoltzmannDistribution(atoms, temperature_K=300, rng=np.random.default_rng(3)); Stationary(atoms)\n\n# stage 1: strong friction and a short step absorb the heat released while the lattice relaxes\nLangevin(atoms, 0.5 * dt_fs * units.fs, temperature_K=300, friction=0.1 / units.fs, rng=np.random.default_rng(4)).run(int(0.4 * n_steps))\n# stage 2: production-like run with weak friction\ndyn = Langevin(atoms, dt_fs * units.fs, temperature_K=300, friction=0.01 / units.fs, rng=np.random.default_rng(5))\nt0 = time.time()\ndef log():\n    n = dyn.nsteps\n    print(f\"step {n:5d}  t = {n * dt_fs / 1000:5.2f} ps  Epot/molecule = {atoms.get_potential_energy() / nmol * kJ:7.2f} kJ/mol  T = {atoms.get_temperature():6.1f} K\")\ndyn.attach(log, interval=every)\ndyn.run(n_steps)\nprint(f\"done in {time.time() - t0:.0f} s ({(time.time() - t0) / n_steps * 1000:.0f} ms per step)\")",
+      "output": "spce: 64 molecules, 192 atoms, box 12.430 A, density 0.997 g/cm^3\nE before minimisation: -19.44 kJ/mol per molecule\nE after minimisation:  -38.88 kJ/mol per molecule, max |F| = 0.25 eV/A\nstep     0  t =  0.00 ps  Epot/molecule =  -42.06 kJ/mol  T =  319.6 K\nstep   150  t =  0.30 ps  Epot/molecule =  -45.04 kJ/mol  T =  288.1 K\nstep   300  t =  0.60 ps  Epot/molecule =  -44.85 kJ/mol  T =  278.7 K\nstep   450  t =  0.90 ps  Epot/molecule =  -45.20 kJ/mol  T =  336.9 K\nstep   600  t =  1.20 ps  Epot/molecule =  -43.58 kJ/mol  T =  318.9 K\nstep   750  t =  1.50 ps  Epot/molecule =  -44.88 kJ/mol  T =  294.3 K\nstep   900  t =  1.80 ps  Epot/molecule =  -44.61 kJ/mol  T =  295.6 K\nstep  1050  t =  2.10 ps  Epot/molecule =  -44.77 kJ/mol  T =  299.2 K\nstep  1200  t =  2.40 ps  Epot/molecule =  -44.55 kJ/mol  T =  272.7 K\nstep  1350  t =  2.70 ps  Epot/molecule =  -44.96 kJ/mol  T =  287.6 K\nstep  1500  t =  3.00 ps  Epot/molecule =  -43.49 kJ/mol  T =  316.0 K\ndone in 89 s (59 ms per step)"
+    },
+    {
+      "id": "code4",
+      "title": "The same script for the flexible model: python m9_boxes.py spcfw 64 0.5 2000 200",
+      "code": "",
+      "output": "spcfw: 64 molecules, 192 atoms, box 12.430 A, density 0.997 g/cm^3\nE before minimisation: -18.03 kJ/mol per molecule\nE after minimisation:  -37.45 kJ/mol per molecule, max |F| = 0.29 eV/A\nstep     0  t =  0.00 ps  Epot/molecule =  -36.21 kJ/mol  T =  315.1 K\nstep   200  t =  0.10 ps  Epot/molecule =  -37.02 kJ/mol  T =  365.5 K\nstep   400  t =  0.20 ps  Epot/molecule =  -37.47 kJ/mol  T =  306.7 K\nstep   600  t =  0.30 ps  Epot/molecule =  -38.33 kJ/mol  T =  332.8 K\nstep   800  t =  0.40 ps  Epot/molecule =  -39.00 kJ/mol  T =  318.9 K\nstep  1000  t =  0.50 ps  Epot/molecule =  -40.19 kJ/mol  T =  303.9 K\nstep  1200  t =  0.60 ps  Epot/molecule =  -38.74 kJ/mol  T =  325.4 K\nstep  1400  t =  0.70 ps  Epot/molecule =  -39.05 kJ/mol  T =  326.0 K\nstep  1600  t =  0.80 ps  Epot/molecule =  -38.41 kJ/mol  T =  312.4 K\nstep  1800  t =  0.90 ps  Epot/molecule =  -40.73 kJ/mol  T =  301.0 K\nstep  2000  t =  1.00 ps  Epot/molecule =  -39.69 kJ/mol  T =  309.8 K\ndone in 38 s (19 ms per step)"
+    }
+  ]
+}

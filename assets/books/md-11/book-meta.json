@@ -1,0 +1,44 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 11 · MB-pol: Water from Many-Body Quantum Chemistry",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-11",
+  "htmlFile": "modules/11-mb-pol.html",
+  "pages": 14,
+  "volumePages": 231,
+  "pdfFile": "assets/books/md-11/book.pdf",
+  "outline": [
+    {
+      "title": "Module 11: MB-pol: Water from Many-Body Quantum Chemistry",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "The many-body expansion",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Anatomy of MB-pol",
+      "page": 4,
+      "depth": 0
+    },
+    {
+      "title": "What it reproduces",
+      "page": 7,
+      "depth": 0
+    },
+    {
+      "title": "Lab 11.1: MB-pol with classical and quantum nuclei, relative to experiment",
+      "page": 8,
+      "depth": 1
+    },
+    {
+      "title": "Limits and practical use",
+      "page": 10,
+      "depth": 0
+    }
+  ],
+  "codeSnippets": []
+}

@@ -1,0 +1,85 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Module 1 · Introduction to Molecular Dynamics",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-01",
+  "htmlFile": "modules/01-intro.html",
+  "pages": 10,
+  "volumePages": 218,
+  "pdfFile": "assets/books/md-01/book.pdf",
+  "outline": [
+    {
+      "title": "Module 1: Introduction to Molecular Dynamics",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "What is MD?",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Lab 1.1: One landscape, two ways to explore it",
+      "page": 2,
+      "depth": 1
+    },
+    {
+      "title": "Lab 1.2: Ensemble explorer",
+      "page": 3,
+      "depth": 1
+    },
+    {
+      "title": "Lab 1.3: Periodic boundaries in action",
+      "page": 4,
+      "depth": 1
+    },
+    {
+      "title": "Prerequisites & Python refresher",
+      "page": 6,
+      "depth": 0
+    },
+    {
+      "title": "Lab 1.4: calculate_kinetic_energy(mass, velocity)",
+      "page": 9,
+      "depth": 1
+    },
+    {
+      "title": "Lab 1.5: Simple Motion & Constant Velocity",
+      "page": 9,
+      "depth": 1
+    }
+  ],
+  "codeSnippets": [
+    {
+      "id": "code1",
+      "title": "Python code 1",
+      "code": "# Assigning variables\na = 5\nb = 3.14\nmessage = \"Hello, MD!\"\n\n# Printing variables\nprint(a)\nprint(b)\nprint(message)\n\n# Basic arithmetic\nsum_val = a + b\nproduct_val = a * 2\nprint(\"Sum:\", sum_val)\nprint(\"Product:\", product_val)",
+      "output": "5\n3.14\nHello, MD!\nSum: 8.14\nProduct: 10"
+    },
+    {
+      "id": "code2",
+      "title": "Python code 2",
+      "code": "my_list = [1, 2, 3, \"apple\", 5.0]\nprint(\"Original list:\", my_list)\n\n# Accessing elements (index starts at 0)\nprint(\"First element:\", my_list[0])\nprint(\"Last element:\", my_list[-1])\n\n# Adding elements\nmy_list.append(\"banana\")\nprint(\"List after append:\", my_list)\n\n# Length of list\nprint(\"Length:\", len(my_list))",
+      "output": "Original list: [1, 2, 3, 'apple', 5.0]\nFirst element: 1\nLast element: 5.0\nList after append: [1, 2, 3, 'apple', 5.0, 'banana']\nLength: 6"
+    },
+    {
+      "id": "code3",
+      "title": "Python code 3",
+      "code": "import numpy as np # Standard way to import numpy\n\n# Create a NumPy array from a list\nvec1 = np.array([1.0, 2.0, 3.0])\nvec2 = np.array([0.5, 0.5, 0.5])\nprint(\"Vector 1:\", vec1)\nprint(\"Vector 2:\", vec2)\n\n# Element-wise operations (unlike lists!)\nsum_vec = vec1 + vec2\nprod_vec = vec1 * 2.0\nprint(\"Sum of vectors:\", sum_vec)\nprint(\"Vector 1 * 2:\", prod_vec)\n\n# Dot product\ndot_prod = np.dot(vec1, vec2)\nprint(\"Dot product:\", dot_prod)\n\n# Creating arrays of zeros or ones\nzeros_array = np.zeros(5) # Array of 5 zeros\nones_array = np.ones((2, 3)) # 2x3 array of ones\nprint(\"Zeros:\", zeros_array)\nprint(\"Ones:\", ones_array)\n\n# Mathematical functions\nprint(\"Sine of vec1:\", np.sin(vec1))",
+      "output": "Vector 1: [1. 2. 3.]\nVector 2: [0.5 0.5 0.5]\nSum of vectors: [1.5 2.5 3.5]\nVector 1 * 2: [2. 4. 6.]\nDot product: 3.0\nZeros: [0. 0. 0. 0. 0.]\nOnes: [[1. 1. 1.]\n [1. 1. 1.]]\nSine of vec1: [0.84147098 0.90929743 0.14112001]"
+    },
+    {
+      "id": "code4",
+      "title": "Python code 4",
+      "code": "# Define a simple function\ndef greet(name):\n  \"\"\"This function greets the person passed in as a parameter.\"\"\"\n  print(f\"Hello, {name}!\") # f-strings are useful for formatting\n\n# Call the function\ngreet(\"Student\")\ngreet(\"World\")\n\n# Function with return value\ndef calculate_kinetic_energy(mass, velocity):\n  \"\"\"Calculates kinetic energy given mass and velocity.\"\"\"\n  return 0.5 * mass * velocity**2\n\nke = calculate_kinetic_energy(mass=2.0, velocity=10.0)\nprint(f\"Kinetic Energy: {ke}\")",
+      "output": "Hello, Student!\nHello, World!\nKinetic Energy: 100.0"
+    },
+    {
+      "id": "code5",
+      "title": "Python code 5",
+      "code": "import matplotlib.pyplot as plt # Standard way to import pyplot\n\n# Sample data\ntime = np.array([0, 1, 2, 3, 4, 5])\nposition = np.array([0, 2, 4, 6, 8, 10])\nvelocity = np.array([2, 2, 2, 2, 2, 2])\n\n# Create a figure and axes for plotting\nfig, ax = plt.subplots()\n\n# Plot position vs time\nax.plot(time, position, marker='o', linestyle='-', label='Position')\n\n# Add labels and title\nax.set_xlabel(\"Time (s)\")\nax.set_ylabel(\"Position (m)\")\nax.set_title(\"Simple Motion\")\nax.legend() # Show the legend\nax.grid(True) # Add a grid\n\n# Display the plot\nplt.show()\n\n# --- Another plot on a separate figure ---\nfig2, ax2 = plt.subplots()\nax2.plot(time, velocity, marker='s', linestyle='--', color='red', label='Velocity')\nax2.set_xlabel(\"Time (s)\")\nax2.set_ylabel(\"Velocity (m/s)\")\nax2.set_title(\"Constant Velocity\")\nax2.legend()\nax2.grid(True)\nplt.ylim(0, 3) # Set y-axis limits\nplt.show()",
+      "output": ""
+    }
+  ]
+}
