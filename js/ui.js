@@ -1,3 +1,4 @@
+// Modified for md-tutorial-folio (2026) — upstream: proclus381/folio (GPL-3.0), course content: 24ssuman/md-tutorial (MIT).
 // The interface over the room: the bar, the tray under an open book, what opens from them, and messages. Its parts: light and room (ui-room.js), arranging and adding (ui-shelf.js), the tools (ui-ink.js), the
 // panel with every book, one book, a shelf or the settings (ui-panel.js), an open book's search, contents and notes
 // (ui-book.js). Its pictures: ui-pictures.js.

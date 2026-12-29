@@ -1,3 +1,4 @@
+// Modified for md-tutorial-folio (2026) — upstream: proclus381/folio (GPL-3.0), course content: 24ssuman/md-tutorial (MIT).
 // An open book's own panel: a search through its words, its contents, small pictures of its pages, and your notes in it.
 // And two small things over the page: the finds to step through, and what can be done with words picked up.
 import { ICON, nameIt } from './icons.js';

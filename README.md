@@ -2,6 +2,9 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Content: MIT](https://img.shields.io/badge/MD%20Tutorial%20Content-MIT-yellow.svg)](https://github.com/24ssuman/md-tutorial/blob/main/LICENSE)
+[![Live 3D Book](https://img.shields.io/badge/Live%20Demo-Open%203D%20Book-1b3b5a.svg)](https://namvt14bk.github.io/md-tutorial-folio/book-3d.html)
+
+**[▶ Open the Live 3D Book](https://namvt14bk.github.io/md-tutorial-folio/book-3d.html)** · [Course Module Hub](https://namvt14bk.github.io/md-tutorial-folio/)
 
 An interactive 3D hardcover book edition of **[Molecular Dynamics Tutorial for Beginners](https://github.com/24ssuman/md-tutorial)** powered by the **[Folio](https://github.com/proclus381/folio)** WebGL 3D book engine. All 15 course modules (Core Track, Water Track, and Supplements) are typeset into a single unified 3D volume where simulations, plots, sliders, quizzes, and Python listings run live directly on the curved 3D pages in your browser.
 
@@ -31,11 +34,14 @@ This repository is an integration of **two independent open-source projects**. F
 - **License:** **GNU General Public License v3.0 (GPL-3.0)**
 - **What is used:** The WebGL 3D book reader core (`js/` engine modules, `css/app.css`, binding/paper/lighting shaders, curved page-turn physics, ink annotations, magnifying loupe, and PDF.js rendering pipeline).
 
-### 3. Third-Party Libraries (`vendor/`)
+### 3. Third-Party Libraries & Fonts (`vendor/`, `fonts/`)
 - **Three.js** — MIT License (`vendor/three/LICENSE`)
 - **PDF.js** — Apache-2.0 License (`vendor/pdfjs/LICENSE`)
 - **pdf-lib** — MIT License (`vendor/pdf-lib/LICENSE.md`)
-- **KaTeX** — MIT License (`vendor/katex/`)
+- **KaTeX** — MIT License (`vendor/katex/LICENSE`)
+- **FolioDisplay / FolioSerif fonts** — `fonts/LICENSE-FolioDisplay.txt`, `fonts/LICENSE-FolioSerif.txt`
+
+Full copyright notices and license texts are collected in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ---
 
@@ -103,7 +109,7 @@ node tools/md-to-3d-book.mjs modules/01-intro.html
 Because this combined project incorporates **[proclus381/folio](https://github.com/proclus381/folio)** under the **GNU General Public License v3.0 (GPL-3.0)**, the combined distribution as a whole is licensed under **GPL-3.0**.
 
 Original licenses and copyright notices of all incorporated components remain intact:
-- **Course modules & MD simulations (`modules/`):** MIT License — Copyright (c) 2026 Suman Saha ([24ssuman/md-tutorial](https://github.com/24ssuman/md-tutorial)), GPL-3.0 compatible.
-- **Folio 3D book engine (`js/` Folio core, `css/app.css`, book assets):** GNU General Public License v3.0 — [proclus381/folio](https://github.com/proclus381/folio).
-- **Vendor libraries (`vendor/`):** Three.js (MIT), PDF.js (Apache-2.0, GPL-3.0 compatible), pdf-lib (MIT), KaTeX (MIT).
+- **Course modules & MD simulations (`modules/`):** MIT License — Copyright (c) 2026 Suman Saha ([24ssuman/md-tutorial](https://github.com/24ssuman/md-tutorial)), [`modules/LICENSE`](modules/LICENSE), GPL-3.0 compatible.
+- **Folio 3D book engine (`js/` Folio core, `css/app.css`, book assets):** GNU General Public License v3.0 — [proclus381/folio](https://github.com/proclus381/folio), [`LICENSE`](LICENSE).
+- **Vendor libraries & fonts (`vendor/`, `fonts/`):** Three.js (MIT), PDF.js (Apache-2.0, GPL-3.0 compatible), pdf-lib (MIT), KaTeX (MIT), FolioDisplay & FolioSerif (see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)).
 - **Integration code written for this project (`tools/md-to-3d-book.mjs`, `js/md-app.js`, `js/md-book-labs.js`, `js/md-canvas-plot.js`):** MIT-licensed standalone and distributed under GPL-3.0 as part of this combined work.

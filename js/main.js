@@ -1,3 +1,4 @@
+// Modified for md-tutorial-folio (2026) — upstream: proclus381/folio (GPL-3.0), course content: 24ssuman/md-tutorial (MIT).
 // Folio — app bootstrap: renderer, scene, lights, camera framing, input routing, library state.
 
 import * as THREE from 'three';
