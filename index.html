@@ -36,7 +36,7 @@
     </div>
     <div class="topbar-right">
       <a class="btn btn-primary" href="book-3d.html" style="background:#1b3b5a;border-color:#1b3b5a;">📖 Open 3D Book</a>
-      <a class="btn" href="modules/index.html">HTML Course</a>
+      <a class="btn" href="https://24ssuman.github.io/md-tutorial/interactive/index.html" target="_blank" rel="noopener noreferrer">HTML Course</a>
       <button type="button" class="btn" id="theme-toggle">☾ Dark</button>
     </div>
   </header>
@@ -71,7 +71,7 @@
 
     <footer class="hub-footer">
       <span>Original course by <strong>Suman Saha</strong> (MIT License) · Built on Folio 3D Engine (Three.js + PDF.js).</span>
-      <a href="modules/index.html">Original HTML View</a>
+      <a href="https://24ssuman.github.io/md-tutorial/interactive/index.html" target="_blank" rel="noopener noreferrer">Original HTML View</a>
     </footer>
   </main>
 
@@ -120,7 +120,7 @@
           <div class="chapter-card-meta">Pages ${startPage}–${endPage} (${ch.pages} p.)</div>
           <div class="card-actions">
             <a class="primary" href="book-3d.html?ch=${chId}">📖 3D Book</a>
-            <a href="${ch.htmlFile}">HTML View</a>
+            <a href="https://24ssuman.github.io/md-tutorial/interactive/${ch.htmlFile.replace(/^modules\//, '')}" target="_blank" rel="noopener noreferrer">HTML View</a>
           </div>
         `;
         (isSupp ? suppGrid : isWater ? waterGrid : coreGrid).appendChild(card);

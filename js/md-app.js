@@ -782,7 +782,10 @@ async function bootMdBook() {
     const { ch } = findChapterForPage(pLeft);
     if (ch) {
       if (chPillEl) chPillEl.textContent = ch.shortTitle;
-      if (htmlLinkEl) htmlLinkEl.href = ch.htmlFile;
+      if (htmlLinkEl) {
+        const rel = String(ch.htmlFile || 'modules/index.html').replace(/^modules\//, '');
+        htmlLinkEl.href = `https://24ssuman.github.io/md-tutorial/interactive/${rel}`;
+      }
       document.title = `${ch.shortTitle} — MD Tutorial 3D`;
     }
     const rz = reader.rest?.z || 1;
