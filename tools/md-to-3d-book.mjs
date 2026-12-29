@@ -276,7 +276,7 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
     const titleText = (document.querySelector('.hero h1')?.textContent || document.title).trim();
     const ledeEl = document.querySelector('.hero .lede');
     const ledeHtml = ledeEl ? ledeEl.innerHTML.trim() : '';
-    const headerLeft = 'MOLECULAR DYNAMICS TUTORIAL';
+    const headerLeft = 'MOLECULAR DYNAMICS TUTORIAL · 24SSUMAN';
     const headerRight = `${modMeta.label.toUpperCase()} · ${titleText.toUpperCase()}`;
 
     // 3. Inject LaTeX Book CSS (1024x1325 @ 2x DPR = 2048x2650 vector PDF)
