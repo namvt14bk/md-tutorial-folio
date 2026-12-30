@@ -25,7 +25,7 @@
           "shortTitle": "Module 2 · Physics of Molecular Dynamics",
           "order": 2,
           "htmlFile": "modules/02-physics.html",
-          "pages": 20,
+          "pages": 19,
           "pdfFile": "assets/books/md-02/book.pdf"
         },
         "md-03": {
@@ -41,7 +41,7 @@
           "shortTitle": "Module 4 · Simulating One-Dimensional Systems",
           "order": 4,
           "htmlFile": "modules/04-1d-simulations.html",
-          "pages": 24,
+          "pages": 23,
           "pdfFile": "assets/books/md-04/book.pdf"
         },
         "md-05": {
@@ -49,7 +49,7 @@
           "shortTitle": "Module 5 · The Sampling Challenge",
           "order": 5,
           "htmlFile": "modules/05-sampling.html",
-          "pages": 24,
+          "pages": 23,
           "pdfFile": "assets/books/md-05/book.pdf"
         },
         "md-06": {
@@ -57,7 +57,7 @@
           "shortTitle": "Module 6 · Umbrella Sampling and PMF Reconstruction",
           "order": 6,
           "htmlFile": "modules/06-umbrella.html",
-          "pages": 22,
+          "pages": 21,
           "pdfFile": "assets/books/md-06/book.pdf"
         },
         "md-07": {
@@ -133,7 +133,7 @@
           "pdfFile": "assets/books/md-s3/book.pdf"
         }
       },
-      "totalPages": 290
+      "totalPages": 286
     }
   }
 }

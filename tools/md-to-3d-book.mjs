@@ -1232,8 +1232,11 @@ function buildMdBookLayoutInPage(outRelDir, modMeta, opts = {}) {
 
     for (let i = 0; i < blocks.length; i++) {
       const blk = blocks[i];
+      const usedH = cur.items.length > 0
+        ? (cur.items[cur.items.length - 1].el.getBoundingClientRect().bottom - cur.contentEl.getBoundingClientRect().top)
+        : 0;
       const wantLessonBreak = blk.lessonNum >= 2 || (
-        blk.lessonNum === 1 && cur.contentEl.scrollHeight > cur.contentEl.clientHeight * 0.5
+        blk.lessonNum === 1 && usedH > cur.contentEl.clientHeight * 0.5
       );
       if (wantLessonBreak && cur.items.length > 0) {
         while (floatQueue.length > 0) {

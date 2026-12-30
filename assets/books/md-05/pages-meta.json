@@ -72,18 +72,6 @@
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
-    "labs": [],
-    "ctrls": [],
-    "quizzes": [],
-    "codes": [],
-    "copies": [],
-    "navs": []
-  },
-  {
-    "page": 5,
-    "w": 2048,
-    "h": 2650,
-    "pdfFile": "assets/books/md-05/book.pdf",
     "labs": [
       {
         "x": 0.07129,
@@ -109,7 +97,7 @@
     "navs": []
   },
   {
-    "page": 6,
+    "page": 5,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -121,7 +109,7 @@
     "navs": []
   },
   {
-    "page": 7,
+    "page": 6,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -150,7 +138,7 @@
     "navs": []
   },
   {
-    "page": 8,
+    "page": 7,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -170,7 +158,7 @@
     "navs": []
   },
   {
-    "page": 9,
+    "page": 8,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -182,7 +170,7 @@
     "navs": []
   },
   {
-    "page": 10,
+    "page": 9,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -211,7 +199,7 @@
     "navs": []
   },
   {
-    "page": 11,
+    "page": 10,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -231,7 +219,7 @@
     "navs": []
   },
   {
-    "page": 12,
+    "page": 11,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -243,7 +231,7 @@
     "navs": []
   },
   {
-    "page": 13,
+    "page": 12,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -272,7 +260,7 @@
     "navs": []
   },
   {
-    "page": 14,
+    "page": 13,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -292,7 +280,7 @@
     "navs": []
   },
   {
-    "page": 15,
+    "page": 14,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -319,7 +307,7 @@
     "navs": []
   },
   {
-    "page": 16,
+    "page": 15,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -331,7 +319,7 @@
     "navs": []
   },
   {
-    "page": 17,
+    "page": 16,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -360,7 +348,7 @@
     "navs": []
   },
   {
-    "page": 18,
+    "page": 17,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -380,7 +368,7 @@
     "navs": []
   },
   {
-    "page": 19,
+    "page": 18,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -400,7 +388,7 @@
     "navs": []
   },
   {
-    "page": 20,
+    "page": 19,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -429,7 +417,7 @@
     "navs": []
   },
   {
-    "page": 21,
+    "page": 20,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -441,7 +429,7 @@
     "navs": []
   },
   {
-    "page": 22,
+    "page": 21,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -478,7 +466,7 @@
     "navs": []
   },
   {
-    "page": 23,
+    "page": 22,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",
@@ -490,7 +478,7 @@
     "navs": []
   },
   {
-    "page": 24,
+    "page": 23,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-05/book.pdf",

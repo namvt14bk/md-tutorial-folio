@@ -16,8 +16,25 @@
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-01/book.pdf",
-    "labs": [],
-    "ctrls": [],
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.24909,
+        "w": 0.85742,
+        "h": 0.27623,
+        "id": "lab-md-vs-mc"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.52532,
+        "w": 0.85742,
+        "h": 0.07849,
+        "id": "lab-md-vs-mc",
+        "spec": "panels=2;ro=1;s=2;sel=0;chk=0;b=2"
+      }
+    ],
     "quizzes": [],
     "codes": [],
     "copies": [],
@@ -31,20 +48,20 @@
     "labs": [
       {
         "x": 0.07129,
-        "y": 0.06943,
+        "y": 0.25121,
         "w": 0.85742,
-        "h": 0.27623,
-        "id": "lab-md-vs-mc"
+        "h": 0.28377,
+        "id": "lab-ensembles"
       }
     ],
     "ctrls": [
       {
         "x": 0.07129,
-        "y": 0.34566,
+        "y": 0.53499,
         "w": 0.85742,
-        "h": 0.07849,
-        "id": "lab-md-vs-mc",
-        "spec": "panels=2;ro=1;s=2;sel=0;chk=0;b=2"
+        "h": 0.1117,
+        "id": "lab-ensembles",
+        "spec": "panels=3;ro=1;s=2;sel=1;chk=0;b=2"
       }
     ],
     "quizzes": [],
@@ -57,29 +74,12 @@
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-01/book.pdf",
-    "labs": [
-      {
-        "x": 0.07129,
-        "y": 0.06943,
-        "w": 0.85742,
-        "h": 0.28377,
-        "id": "lab-ensembles"
-      }
-    ],
-    "ctrls": [
-      {
-        "x": 0.07129,
-        "y": 0.35321,
-        "w": 0.85742,
-        "h": 0.1117,
-        "id": "lab-ensembles",
-        "spec": "panels=3;ro=1;s=2;sel=1;chk=0;b=2"
-      }
-    ],
+    "labs": [],
+    "ctrls": [],
     "quizzes": [
       {
         "x": 0.08691,
-        "y": 0.68052,
+        "y": 0.1942,
         "w": 0.82617,
         "h": 0.08151,
         "id": "q1"

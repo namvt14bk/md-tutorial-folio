@@ -6,7 +6,7 @@
   "chapterId": "md-01",
   "htmlFile": "modules/01-intro.html",
   "pages": 12,
-  "volumePages": 287,
+  "volumePages": 290,
   "pdfFile": "assets/books/md-01/book.pdf",
   "outline": [
     {
@@ -16,17 +16,17 @@
     },
     {
       "title": "What is MD?",
-      "page": 2,
+      "page": 1,
       "depth": 0
     },
     {
       "title": "Lab 1.1: One landscape, two ways to explore it",
-      "page": 3,
+      "page": 2,
       "depth": 1
     },
     {
       "title": "Lab 1.2: Ensemble explorer",
-      "page": 4,
+      "page": 3,
       "depth": 1
     },
     {

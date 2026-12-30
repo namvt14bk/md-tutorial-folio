@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-02",
   "htmlFile": "modules/02-physics.html",
-  "pages": 20,
-  "volumePages": 288,
+  "pages": 19,
+  "volumePages": 289,
   "pdfFile": "assets/books/md-02/book.pdf",
   "outline": [
     {
@@ -16,77 +16,77 @@
     },
     {
       "title": "Newton's laws",
-      "page": 2,
+      "page": 1,
       "depth": 0
     },
     {
       "title": "Lab 2.1: Predicting t + Δt from what we know at t",
-      "page": 3,
+      "page": 2,
       "depth": 1
     },
     {
       "title": "Potential energy & force fields",
-      "page": 4,
+      "page": 3,
       "depth": 0
     },
     {
       "title": "Lab 2.2: Force = minus the slope of the potential",
-      "page": 4,
+      "page": 3,
       "depth": 1
     },
     {
       "title": "Lab 2.3: Lennard-Jones vs. Coulomb: how fast do they decay?",
-      "page": 6,
+      "page": 5,
       "depth": 1
     },
     {
       "title": "Integrating the equations of motion",
-      "page": 7,
+      "page": 6,
       "depth": 0
     },
     {
       "title": "Lab 2.4: velocity_verlet_step, one line at a time",
-      "page": 8,
+      "page": 7,
       "depth": 1
     },
     {
       "title": "Lab 2.5: Euler vs. Velocity Verlet on the harmonic oscillator",
-      "page": 9,
+      "page": 8,
       "depth": 1
     },
     {
       "title": "Lab 2.6: Energy blow-up: how large can Δt be?",
-      "page": 11,
+      "page": 10,
       "depth": 1
     },
     {
       "title": "Statistical mechanics in MD",
-      "page": 13,
+      "page": 12,
       "depth": 0
     },
     {
       "title": "Lab 2.7: Temperature from kinetic energy",
-      "page": 14,
+      "page": 13,
       "depth": 1
     },
     {
       "title": "Periodic boundary conditions",
-      "page": 16,
+      "page": 15,
       "depth": 0
     },
     {
       "title": "Minimum image convention",
-      "page": 17,
+      "page": 16,
       "depth": 0
     },
     {
       "title": "Lab 2.8: Minimum image convention explorer",
-      "page": 18,
+      "page": 17,
       "depth": 1
     },
     {
       "title": "Lab 2.9: Wrapping a coordinate back into the box",
-      "page": 19,
+      "page": 18,
       "depth": 1
     }
   ],
