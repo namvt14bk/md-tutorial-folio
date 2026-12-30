@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-03",
   "htmlFile": "modules/03-nonbonded.html",
-  "pages": 25,
-  "volumePages": 288,
+  "pages": 26,
+  "volumePages": 289,
   "pdfFile": "assets/books/md-03/book.pdf",
   "outline": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "title": "Lennard-Jones & cutoffs",
-      "page": 2,
+      "page": 3,
       "depth": 0
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "title": "Lab 3.2: Truncated vs. shifted at the cutoff",
-      "page": 7,
+      "page": 8,
       "depth": 1
     },
     {
@@ -61,32 +61,32 @@
     },
     {
       "title": "Lab 3.6: Ewald real-space damping and its reciprocal-space price",
-      "page": 17,
-      "depth": 1
-    },
-    {
-      "title": "Lab 3.7: Ewald summation for NaCl: one answer, any α",
       "page": 18,
       "depth": 1
     },
     {
+      "title": "Lab 3.7: Ewald summation for NaCl: one answer, any α",
+      "page": 19,
+      "depth": 1
+    },
+    {
       "title": "Particle Mesh Ewald",
-      "page": 20,
+      "page": 21,
       "depth": 0
     },
     {
       "title": "Lab 3.8: How the cost grows with system size",
-      "page": 21,
+      "page": 22,
       "depth": 1
     },
     {
       "title": "Summary",
-      "page": 23,
+      "page": 24,
       "depth": 0
     },
     {
       "title": "Exercises",
-      "page": 23,
+      "page": 24,
       "depth": 0
     }
   ],

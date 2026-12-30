@@ -28,22 +28,10 @@
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-s3/book.pdf",
-    "labs": [],
-    "ctrls": [],
-    "quizzes": [],
-    "codes": [],
-    "copies": [],
-    "navs": []
-  },
-  {
-    "page": 4,
-    "w": 2048,
-    "h": 2650,
-    "pdfFile": "assets/books/md-s3/book.pdf",
     "labs": [
       {
         "x": 0.07129,
-        "y": 0.10009,
+        "y": 0.06943,
         "w": 0.85742,
         "h": 0.30642,
         "id": "lab-pme"
@@ -52,7 +40,7 @@
     "ctrls": [
       {
         "x": 0.07129,
-        "y": 0.40651,
+        "y": 0.37585,
         "w": 0.85742,
         "h": 0.1117,
         "id": "lab-pme",
@@ -65,7 +53,7 @@
     "navs": []
   },
   {
-    "page": 5,
+    "page": 4,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-s3/book.pdf",
@@ -77,7 +65,7 @@
     "navs": []
   },
   {
-    "page": 6,
+    "page": 5,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-s3/book.pdf",
@@ -86,7 +74,7 @@
     "quizzes": [
       {
         "x": 0.08691,
-        "y": 0.53557,
+        "y": 0.42261,
         "w": 0.82617,
         "h": 0.08151,
         "id": "q1"
@@ -97,7 +85,7 @@
     "navs": []
   },
   {
-    "page": 7,
+    "page": 6,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-s3/book.pdf",

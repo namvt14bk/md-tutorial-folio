@@ -25,7 +25,7 @@
           "shortTitle": "Module 2 · Physics of Molecular Dynamics",
           "order": 2,
           "htmlFile": "modules/02-physics.html",
-          "pages": 19,
+          "pages": 20,
           "pdfFile": "assets/books/md-02/book.pdf"
         },
         "md-03": {
@@ -33,7 +33,7 @@
           "shortTitle": "Module 3 · Non-Bonded Interactions and Electrostatics",
           "order": 3,
           "htmlFile": "modules/03-nonbonded.html",
-          "pages": 25,
+          "pages": 26,
           "pdfFile": "assets/books/md-03/book.pdf"
         },
         "md-04": {
@@ -41,7 +41,7 @@
           "shortTitle": "Module 4 · Simulating One-Dimensional Systems",
           "order": 4,
           "htmlFile": "modules/04-1d-simulations.html",
-          "pages": 23,
+          "pages": 24,
           "pdfFile": "assets/books/md-04/book.pdf"
         },
         "md-05": {
@@ -49,7 +49,7 @@
           "shortTitle": "Module 5 · The Sampling Challenge",
           "order": 5,
           "htmlFile": "modules/05-sampling.html",
-          "pages": 23,
+          "pages": 24,
           "pdfFile": "assets/books/md-05/book.pdf"
         },
         "md-06": {
@@ -57,7 +57,7 @@
           "shortTitle": "Module 6 · Umbrella Sampling and PMF Reconstruction",
           "order": 6,
           "htmlFile": "modules/06-umbrella.html",
-          "pages": 21,
+          "pages": 22,
           "pdfFile": "assets/books/md-06/book.pdf"
         },
         "md-07": {
@@ -121,7 +121,7 @@
           "shortTitle": "Supplement S2 · WHAM Walkthrough",
           "order": 14,
           "htmlFile": "modules/s2-wham.html",
-          "pages": 21,
+          "pages": 20,
           "pdfFile": "assets/books/md-s2/book.pdf"
         },
         "md-s3": {
@@ -129,11 +129,11 @@
           "shortTitle": "Supplement S3 · Particle Mesh Ewald in Detail",
           "order": 15,
           "htmlFile": "modules/s3-pme.html",
-          "pages": 7,
+          "pages": 6,
           "pdfFile": "assets/books/md-s3/book.pdf"
         }
       },
-      "totalPages": 287
+      "totalPages": 290
     }
   }
 }

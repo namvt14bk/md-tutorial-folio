@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-04",
   "htmlFile": "modules/04-1d-simulations.html",
-  "pages": 23,
-  "volumePages": 288,
+  "pages": 24,
+  "volumePages": 290,
   "pdfFile": "assets/books/md-04/book.pdf",
   "outline": [
     {
@@ -16,42 +16,42 @@
     },
     {
       "title": "Harmonic oscillator (NVE)",
-      "page": 2,
+      "page": 3,
       "depth": 0
     },
     {
       "title": "Lab 4.1: NVE simple harmonic oscillator",
-      "page": 7,
+      "page": 8,
       "depth": 1
     },
     {
       "title": "Langevin thermostat (NVT)",
-      "page": 9,
+      "page": 10,
       "depth": 0
     },
     {
       "title": "Lab 4.2: NVT (Langevin) simple harmonic oscillator",
-      "page": 13,
+      "page": 14,
       "depth": 1
     },
     {
       "title": "Double-well potential",
-      "page": 15,
+      "page": 16,
       "depth": 0
     },
     {
       "title": "Lab 4.3: Double-well potential V(x) = a x⁴ − b x²",
-      "page": 16,
+      "page": 17,
       "depth": 1
     },
     {
       "title": "Lab 4.4: NVE double well: does the particle cross?",
-      "page": 20,
+      "page": 21,
       "depth": 1
     },
     {
       "title": "Lab 4.5: Langevin double well: barrier hopping vs temperature",
-      "page": 22,
+      "page": 23,
       "depth": 1
     }
   ],

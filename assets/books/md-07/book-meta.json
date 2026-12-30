@@ -6,7 +6,7 @@
   "chapterId": "md-07",
   "htmlFile": "modules/07-metadynamics.html",
   "pages": 26,
-  "volumePages": 288,
+  "volumePages": 292,
   "pdfFile": "assets/books/md-07/book.pdf",
   "outline": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "title": "Filling the landscape",
-      "page": 2,
+      "page": 3,
       "depth": 0
     },
     {

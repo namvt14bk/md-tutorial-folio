@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-05",
   "htmlFile": "modules/05-sampling.html",
-  "pages": 23,
-  "volumePages": 288,
+  "pages": 24,
+  "volumePages": 291,
   "pdfFile": "assets/books/md-05/book.pdf",
   "outline": [
     {
@@ -26,52 +26,52 @@
     },
     {
       "title": "Timescales & rare events",
-      "page": 3,
+      "page": 4,
       "depth": 0
     },
     {
       "title": "Lab 5.2: NVE in the double well: trapped, rare or frequent crossings",
-      "page": 4,
+      "page": 5,
       "depth": 1
     },
     {
       "title": "Lab 5.3: Rare events: a thermostatted particle in the double well",
-      "page": 6,
+      "page": 7,
       "depth": 1
     },
     {
       "title": "Collective variables",
-      "page": 8,
+      "page": 9,
       "depth": 0
     },
     {
       "title": "Lab 5.4: Reading a trajectory through the CV x",
-      "page": 9,
+      "page": 10,
       "depth": 1
     },
     {
       "title": "Free energy & the PMF",
-      "page": 11,
+      "page": 12,
       "depth": 0
     },
     {
       "title": "Lab 5.5: Probability ↔ free energy, no sampling noise",
-      "page": 12,
+      "page": 13,
       "depth": 1
     },
     {
       "title": "Lab 5.6: SHO: position histogram and PMF vs. analytical potential",
-      "page": 15,
+      "page": 17,
       "depth": 1
     },
     {
       "title": "Lab 5.7: Double well: histogram and PMF at kBT = 0.4",
-      "page": 19,
+      "page": 20,
       "depth": 1
     },
     {
       "title": "Lab 5.8: Ergodicity: short run vs. long run vs. exact Boltzmann",
-      "page": 21,
+      "page": 22,
       "depth": 1
     }
   ],

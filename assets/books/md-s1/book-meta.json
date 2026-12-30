@@ -6,7 +6,7 @@
   "chapterId": "md-s1",
   "htmlFile": "modules/s1-choosing-cvs.html",
   "pages": 19,
-  "volumePages": 287,
+  "volumePages": 292,
   "pdfFile": "assets/books/md-s1/book.pdf",
   "outline": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "title": "The dimensionality problem",
-      "page": 1,
+      "page": 2,
       "depth": 0
     },
     {

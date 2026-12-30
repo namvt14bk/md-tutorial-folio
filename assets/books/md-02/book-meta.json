@@ -5,7 +5,7 @@
   "volume": "md",
   "chapterId": "md-02",
   "htmlFile": "modules/02-physics.html",
-  "pages": 19,
+  "pages": 20,
   "volumePages": 288,
   "pdfFile": "assets/books/md-02/book.pdf",
   "outline": [
@@ -16,77 +16,77 @@
     },
     {
       "title": "Newton's laws",
-      "page": 1,
+      "page": 2,
       "depth": 0
     },
     {
       "title": "Lab 2.1: Predicting t + Δt from what we know at t",
-      "page": 2,
+      "page": 3,
       "depth": 1
     },
     {
       "title": "Potential energy & force fields",
-      "page": 3,
+      "page": 4,
       "depth": 0
     },
     {
       "title": "Lab 2.2: Force = minus the slope of the potential",
-      "page": 3,
+      "page": 4,
       "depth": 1
     },
     {
       "title": "Lab 2.3: Lennard-Jones vs. Coulomb: how fast do they decay?",
-      "page": 5,
+      "page": 6,
       "depth": 1
     },
     {
       "title": "Integrating the equations of motion",
-      "page": 6,
+      "page": 7,
       "depth": 0
     },
     {
       "title": "Lab 2.4: velocity_verlet_step, one line at a time",
-      "page": 7,
-      "depth": 1
-    },
-    {
-      "title": "Lab 2.5: Euler vs. Velocity Verlet on the harmonic oscillator",
       "page": 8,
       "depth": 1
     },
     {
+      "title": "Lab 2.5: Euler vs. Velocity Verlet on the harmonic oscillator",
+      "page": 9,
+      "depth": 1
+    },
+    {
       "title": "Lab 2.6: Energy blow-up: how large can Δt be?",
-      "page": 10,
+      "page": 11,
       "depth": 1
     },
     {
       "title": "Statistical mechanics in MD",
-      "page": 12,
+      "page": 13,
       "depth": 0
     },
     {
       "title": "Lab 2.7: Temperature from kinetic energy",
-      "page": 13,
+      "page": 14,
       "depth": 1
     },
     {
       "title": "Periodic boundary conditions",
-      "page": 15,
-      "depth": 0
-    },
-    {
-      "title": "Minimum image convention",
       "page": 16,
       "depth": 0
     },
     {
-      "title": "Lab 2.8: Minimum image convention explorer",
+      "title": "Minimum image convention",
       "page": 17,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.8: Minimum image convention explorer",
+      "page": 18,
       "depth": 1
     },
     {
       "title": "Lab 2.9: Wrapping a coordinate back into the box",
-      "page": 18,
+      "page": 19,
       "depth": 1
     }
   ],

@@ -6,7 +6,7 @@
   "chapterId": "md-08",
   "htmlFile": "modules/08-lj-fluid.html",
   "pages": 32,
-  "volumePages": 288,
+  "volumePages": 292,
   "pdfFile": "assets/books/md-08/book.pdf",
   "outline": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "title": "Introduction to ASE",
-      "page": 2,
+      "page": 3,
       "depth": 0
     },
     {

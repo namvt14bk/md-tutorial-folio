@@ -900,9 +900,9 @@ function buildMdBookLayoutInPage(outRelDir, modMeta, opts = {}) {
         el.innerHTML = cl.innerHTML;
         const cleanTitle = (node.dataset.toc || cl.textContent).replace(/^Lesson\s+\d+\s*/i, '').trim();
         const lessonBadge = node.querySelector('.lesson-num');
-        const lessonText = lessonBadge ? lessonBadge.textContent.trim() : '';
-        const isLaterLesson = !!lessonBadge && !/^Lesson\s+1$/i.test(lessonText);
-        blocks.push({ el, kind: 'heading', keepWithNext: true, outlineTitle: cleanTitle, pageBreakBefore: isLaterLesson });
+        const lessonMatch = lessonBadge ? lessonBadge.textContent.trim().match(/^Lesson\s+(\d+)$/i) : null;
+        const lessonNum = lessonMatch ? parseInt(lessonMatch[1], 10) : 0;
+        blocks.push({ el, kind: 'heading', keepWithNext: true, outlineTitle: cleanTitle, lessonNum });
         return;
       }
       if (tag === 'h3') {
@@ -1232,7 +1232,10 @@ function buildMdBookLayoutInPage(outRelDir, modMeta, opts = {}) {
 
     for (let i = 0; i < blocks.length; i++) {
       const blk = blocks[i];
-      if (blk.pageBreakBefore && cur.items.length > 0) {
+      const wantLessonBreak = blk.lessonNum >= 2 || (
+        blk.lessonNum === 1 && cur.contentEl.scrollHeight > cur.contentEl.clientHeight * 0.5
+      );
+      if (wantLessonBreak && cur.items.length > 0) {
         while (floatQueue.length > 0) {
           const fl = floatQueue.shift();
           if (!tryAppend(cur, fl)) {

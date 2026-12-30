@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-s3",
   "htmlFile": "modules/s3-pme.html",
-  "pages": 7,
-  "volumePages": 287,
+  "pages": 6,
+  "volumePages": 290,
   "pdfFile": "assets/books/md-s3/book.pdf",
   "outline": [
     {
@@ -16,27 +16,27 @@
     },
     {
       "title": "Where the cost goes",
-      "page": 2,
+      "page": 1,
       "depth": 0
     },
     {
       "title": "The PME algorithm",
-      "page": 3,
+      "page": 1,
       "depth": 0
     },
     {
       "title": "Lab S3.1: Particle Mesh Ewald on a 2D grid",
-      "page": 4,
+      "page": 3,
       "depth": 1
     },
     {
       "title": "What controls accuracy",
-      "page": 5,
+      "page": 3,
       "depth": 0
     },
     {
       "title": "Exercises",
-      "page": 6,
+      "page": 5,
       "depth": 0
     }
   ],

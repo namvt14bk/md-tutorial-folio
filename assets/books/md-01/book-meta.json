@@ -6,7 +6,7 @@
   "chapterId": "md-01",
   "htmlFile": "modules/01-intro.html",
   "pages": 12,
-  "volumePages": 289,
+  "volumePages": 287,
   "pdfFile": "assets/books/md-01/book.pdf",
   "outline": [
     {
@@ -16,17 +16,17 @@
     },
     {
       "title": "What is MD?",
-      "page": 1,
+      "page": 2,
       "depth": 0
     },
     {
       "title": "Lab 1.1: One landscape, two ways to explore it",
-      "page": 2,
+      "page": 3,
       "depth": 1
     },
     {
       "title": "Lab 1.2: Ensemble explorer",
-      "page": 3,
+      "page": 4,
       "depth": 1
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "title": "Lab 1.4: calculate_kinetic_energy(mass, velocity)",
-      "page": 11,
+      "page": 10,
       "depth": 1
     },
     {

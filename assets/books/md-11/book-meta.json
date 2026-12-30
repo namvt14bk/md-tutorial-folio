@@ -6,7 +6,7 @@
   "chapterId": "md-11",
   "htmlFile": "modules/11-mb-pol.html",
   "pages": 11,
-  "volumePages": 285,
+  "volumePages": 292,
   "pdfFile": "assets/books/md-11/book.pdf",
   "outline": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "title": "The many-body expansion",
-      "page": 1,
+      "page": 2,
       "depth": 0
     },
     {
       "title": "Lab 11.1: The many-body expansion of a water ring (a toy polarisable model, not MB-pol)",
-      "page": 2,
+      "page": 3,
       "depth": 1
     },
     {

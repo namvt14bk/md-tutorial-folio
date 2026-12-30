@@ -28,22 +28,7 @@
     "ctrls": [],
     "quizzes": [],
     "codes": [],
-    "copies": [
-      {
-        "x": 0.84473,
-        "y": 0.55887,
-        "w": 0.07617,
-        "h": 0.0166,
-        "id": "code2"
-      },
-      {
-        "x": 0.84473,
-        "y": 0.71925,
-        "w": 0.07617,
-        "h": 0.0166,
-        "id": "code3"
-      }
-    ],
+    "copies": [],
     "navs": []
   },
   {
@@ -58,17 +43,24 @@
     "copies": [
       {
         "x": 0.84473,
-        "y": 0.06943,
+        "y": 0.42741,
         "w": 0.07617,
         "h": 0.0166,
-        "id": "code4"
+        "id": "code2"
       },
       {
         "x": 0.84473,
-        "y": 0.6032,
+        "y": 0.58778,
         "w": 0.07617,
         "h": 0.0166,
-        "id": "code5"
+        "id": "code3"
+      },
+      {
+        "x": 0.84473,
+        "y": 0.67461,
+        "w": 0.07617,
+        "h": 0.0166,
+        "id": "code4"
       }
     ],
     "navs": []
@@ -85,10 +77,10 @@
     "copies": [
       {
         "x": 0.84473,
-        "y": 0.24644,
+        "y": 0.38831,
         "w": 0.07617,
         "h": 0.0166,
-        "id": "code6"
+        "id": "code5"
       }
     ],
     "navs": []
@@ -105,10 +97,10 @@
     "copies": [
       {
         "x": 0.84473,
-        "y": 0.49289,
+        "y": 0.06943,
         "w": 0.07617,
         "h": 0.0166,
-        "id": "code7"
+        "id": "code6"
       }
     ],
     "navs": []
@@ -122,11 +114,31 @@
     "ctrls": [],
     "quizzes": [],
     "codes": [],
-    "copies": [],
+    "copies": [
+      {
+        "x": 0.84473,
+        "y": 0.2569,
+        "w": 0.07617,
+        "h": 0.0166,
+        "id": "code7"
+      }
+    ],
     "navs": []
   },
   {
     "page": 7,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-04/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": [],
+    "copies": [],
+    "navs": []
+  },
+  {
+    "page": 8,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -155,7 +167,7 @@
     "navs": []
   },
   {
-    "page": 8,
+    "page": 9,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -175,7 +187,7 @@
     "navs": []
   },
   {
-    "page": 9,
+    "page": 10,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -187,7 +199,7 @@
     "navs": []
   },
   {
-    "page": 10,
+    "page": 11,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -214,7 +226,7 @@
     "navs": []
   },
   {
-    "page": 11,
+    "page": 12,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -234,7 +246,7 @@
     "navs": []
   },
   {
-    "page": 12,
+    "page": 13,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -246,7 +258,7 @@
     "navs": []
   },
   {
-    "page": 13,
+    "page": 14,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -275,7 +287,7 @@
     "navs": []
   },
   {
-    "page": 14,
+    "page": 15,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -302,7 +314,7 @@
     "navs": []
   },
   {
-    "page": 15,
+    "page": 16,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -322,7 +334,7 @@
     "navs": []
   },
   {
-    "page": 16,
+    "page": 17,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -351,7 +363,7 @@
     "navs": []
   },
   {
-    "page": 17,
+    "page": 18,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -371,7 +383,7 @@
     "navs": []
   },
   {
-    "page": 18,
+    "page": 19,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -391,7 +403,7 @@
     "navs": []
   },
   {
-    "page": 19,
+    "page": 20,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -403,7 +415,7 @@
     "navs": []
   },
   {
-    "page": 20,
+    "page": 21,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -432,7 +444,7 @@
     "navs": []
   },
   {
-    "page": 21,
+    "page": 22,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -452,7 +464,7 @@
     "navs": []
   },
   {
-    "page": 22,
+    "page": 23,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
@@ -481,7 +493,7 @@
     "navs": []
   },
   {
-    "page": 23,
+    "page": 24,
     "w": 2048,
     "h": 2650,
     "pdfFile": "assets/books/md-04/book.pdf",
