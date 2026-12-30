@@ -327,7 +327,7 @@ async function bootMdBook() {
     const ch = volumeChapters[idx];
     const p = (async () => {
       const chPagesMeta = (allMetaResults[idx] && Array.isArray(allMetaResults[idx].pm)) ? allMetaResults[idx].pm : [];
-      const resp = await fetch(ch.pdfFile);
+      const resp = await fetch(ch.pdfFile, { cache: 'no-store' });
       if (!resp.ok) throw new Error(`Failed to fetch ${ch.pdfFile}`);
       const pdfBytes = new Uint8Array(await resp.arrayBuffer());
       const pdfDoc = await openPdf(pdfBytes);
