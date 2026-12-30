@@ -55,6 +55,11 @@
     </header>
 
     <section>
+      <h2>Overview</h2>
+      <div class="hub-grid" id="home-grid"></div>
+    </section>
+
+    <section>
       <h2>Core Track — Modules 1–8</h2>
       <div class="hub-grid" id="core-grid"></div>
     </section>
@@ -90,6 +95,7 @@
       const vol = data.volumes && data.volumes.md;
       if (!vol || !vol.chapters) return;
 
+      const homeGrid = document.getElementById('home-grid');
       const coreGrid = document.getElementById('core-grid');
       const waterGrid = document.getElementById('water-grid');
       const suppGrid = document.getElementById('supp-grid');
@@ -100,15 +106,17 @@
         const startPage = cursor;
         const endPage = cursor + ch.pages - 1;
         cursor += ch.pages;
-        if (chId === 'md-00') continue;
 
+        const isHome = chId === 'md-00';
         const num = chId.replace(/^md-/, '');
-        const isSupp = num.startsWith('s');
-        const isWater = !isSupp && Number(num) >= 9;
-        const badgeCls = isSupp ? 'badge-supp' : isWater ? 'badge-water' : 'badge-core';
-        const badgeTxt = isSupp ? 'Supplement' : isWater ? 'Water' : 'Core';
-        const label = isSupp ? num.toUpperCase() : `Module ${Number(num)}`;
-        const cleanTitle = String(ch.title || chId).replace(/^(Module|Supplement)\s+\S+\s*·\s*/i, '');
+        const isSupp = !isHome && num.startsWith('s');
+        const isWater = !isHome && !isSupp && Number(num) >= 9;
+        const badgeCls = isHome ? 'badge-supp' : isSupp ? 'badge-supp' : isWater ? 'badge-water' : 'badge-core';
+        const badgeTxt = isHome ? 'Overview' : isSupp ? 'Supplement' : isWater ? 'Water' : 'Core';
+        const label = isHome ? 'Course Home' : isSupp ? num.toUpperCase() : `Module ${Number(num)}`;
+        const cleanTitle = isHome
+          ? 'Molecular Dynamics Tutorial for Beginners'
+          : String(ch.title || chId).replace(/^(Module|Supplement)\s+\S+\s*·\s*/i, '');
 
         const card = document.createElement('div');
         card.className = 'chapter-card';
@@ -124,7 +132,7 @@
             <a href="https://24ssuman.github.io/md-tutorial/interactive/${ch.htmlFile.replace(/^modules\//, '')}" target="_blank" rel="noopener noreferrer">HTML View</a>
           </div>
         `;
-        (isSupp ? suppGrid : isWater ? waterGrid : coreGrid).appendChild(card);
+        (isHome ? homeGrid : isSupp ? suppGrid : isWater ? waterGrid : coreGrid).appendChild(card);
       }
 
       document.getElementById('overall-progress').textContent =
