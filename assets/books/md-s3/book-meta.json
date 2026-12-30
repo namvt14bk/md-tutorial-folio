@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-s3",
   "htmlFile": "modules/s3-pme.html",
-  "pages": 8,
-  "volumePages": 241,
+  "pages": 7,
+  "volumePages": 287,
   "pdfFile": "assets/books/md-s3/book.pdf",
   "outline": [
     {

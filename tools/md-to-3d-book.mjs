@@ -30,6 +30,7 @@ const VOLUME_TITLE = 'Molecular Dynamics Tutorial';
 const VOLUME_SUBTITLE = 'A Concept-First Interactive Edition · Core, Water & Supplements';
 
 const MODULE_ORDER = [
+  { file: 'index.html', chId: 'md-00', num: '0', label: 'Course Home' },
   { file: '01-intro.html', chId: 'md-01', num: '1', label: 'Module 1' },
   { file: '02-physics.html', chId: 'md-02', num: '2', label: 'Module 2' },
   { file: '03-nonbonded.html', chId: 'md-03', num: '3', label: 'Module 3' },
@@ -97,7 +98,9 @@ function rewriteModuleHtmlForOfflinePdf(html) {
     .replace(
       /<script[^>]*highlight\.js[^>]*><\/script>/gi,
       '<script>window.hljs={highlightElement:()=>{}};</script>'
-    );
+    )
+    // Escape bare "<" inside display math (e.g. \sum_{i<j} -> \sum_{i&lt;j}) so HTML parser never eats following tables!
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_, eq) => `$$${eq.replace(/<(?=[a-zA-Z])/g, '&lt;')}$$`);
 }
 
 function startStaticServer() {
@@ -262,7 +265,8 @@ function updateVolumeRegistry(chEntry) {
 }
 
 // Executed inside headless Chrome to typeset and paginate an MD Tutorial module HTML
-function buildMdBookLayoutInPage(outRelDir, modMeta) {
+function buildMdBookLayoutInPage(outRelDir, modMeta, opts = {}) {
+  const inlineAllCode = !!opts.inlineCode;
   return (async () => {
     // 1. Wait for KaTeX + fonts
     for (let i = 0; i < 40; i++) {
@@ -321,14 +325,18 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         background: #ffffff; color: #1a1917; overflow: hidden;
       }
       .book-running-head {
-        position: absolute; top: 36px; left: 72px; right: 72px;
-        display: flex; justify-content: space-between; align-items: baseline;
+        position: absolute; top: 34px; left: 72px; right: 72px;
+        display: flex; justify-content: space-between; align-items: baseline; gap: 18px;
         padding-bottom: 6px; border-bottom: 0.7px solid rgba(27,59,90,0.22);
-        font-family: 'FolioCaps', Georgia, serif; font-size: 13px;
-        letter-spacing: 0.06em; color: #64748b;
+        font-family: 'FolioCaps', Georgia, serif; font-size: 12px;
+        letter-spacing: 0.055em; color: #64748b; white-space: nowrap;
+      }
+      .book-running-head > span:first-child { flex-shrink: 0; }
+      .book-running-head > span:last-child {
+        min-width: 0; overflow: hidden; text-overflow: ellipsis;
       }
       .book-content {
-        position: absolute; top: 76px; left: 72px; width: 880px; height: 1176px;
+        position: absolute; top: 78px; left: 72px; width: 880px; height: 1174px;
         overflow: hidden;
       }
       .book-page.is-first .book-content { top: 56px; height: 1196px; }
@@ -387,7 +395,7 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         color: #1b3b5a;
       }
       .bk-list {
-        margin: 5px 0 11px; padding-left: 28px;
+        margin: 5px 0 11px; padding-left: 36px;
         font-size: 19px; line-height: 1.46; text-align: justify; color: #1e293b;
       }
       .bk-list li { margin-bottom: 6px; }
@@ -414,6 +422,8 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
       .bk-callout.warn .bk-callout-title { color: #c2410c; }
       .bk-callout p { margin: 0 0 6px; font-size: 17.5px; line-height: 1.44; text-align: justify; }
       .bk-callout p:last-child, .bk-callout ul:last-child { margin-bottom: 0; }
+      .bk-callout > :first-child { margin-top: 0 !important; }
+      .bk-callout h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; }
       .bk-callout ul { margin: 4px 0 0; padding-left: 22px; font-size: 17.2px; }
       .bk-callout li { margin-bottom: 4px; }
 
@@ -456,19 +466,26 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         margin: 9px 0 12px; border: 0.8px solid #cbd5e1; background: #f8fafc;
       }
       .bk-code-head {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 5px 11px; background: #eef2f6; border-bottom: 0.6px solid #cbd5e1;
-        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #334155;
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 4px 8px 4px 11px; background: #eef2f6; border-bottom: 0.6px solid #cbd5e1;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: #334155;
+      }
+      .bk-code-head-right {
+        display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+      }
+      .bk-copy-slot {
+        display: inline-block; width: 78px; height: 22px; flex-shrink: 0;
+        border-radius: 4px; background: transparent;
       }
       .bk-code pre {
         margin: 0; padding: 8px 11px;
         font-family: ui-monospace, Menlo, Consolas, monospace;
-        font-size: 13px; line-height: 1.4; white-space: pre-wrap; word-break: break-word;
+        font-size: 14.5px; line-height: 1.4; white-space: pre-wrap; word-break: break-word;
         color: #1e293b;
       }
       .bk-code pre.bk-code-out {
         background: #f1f5f9; border-top: 0.6px dashed #94a3b8;
-        color: #334155; font-size: 12.5px;
+        color: #334155; font-size: 13.5px;
       }
       .bk-code-listing {
         margin: 9px 0 12px; border: 0.85px solid #94a3b8;
@@ -498,6 +515,7 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         margin-top: 7px; font-size: 17px; line-height: 1.4; color: #334155; text-align: justify;
       }
       .bk-lab-cap strong { color: #1b3b5a; }
+      .bk-lab-cap .katex { font-size: 0.98em !important; }
 
       /* Micro-Quiz Box */
       .bk-quiz-block {
@@ -521,6 +539,15 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
       .bk-fig { margin: 10px 0; text-align: center; }
       .bk-fig svg { max-width: 96%; max-height: 520px; height: auto; display: block; margin: 0 auto; }
       .bk-fig figcaption { font-size: 14.5px; color: #475569; margin-top: 5px; }
+
+      /* Interactive Course Home module button grid */
+      .bk-nav-grid {
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+        margin: 8px 0 12px;
+      }
+      .bk-nav-slot {
+        height: 62px; border-radius: 6px; background: #f8f6f0;
+      }
     `;
     document.head.appendChild(style);
 
@@ -542,7 +569,9 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
     // Title block
     const titleEl = document.createElement('div');
     titleEl.className = 'bk-title-block';
-    const metaChips = Array.from(content.querySelectorAll('.hero .meta-row .chip'))
+    const metaChips = modMeta.chId === 'md-00'
+      ? ''
+      : Array.from(content.querySelectorAll('.hero .meta-row .chip'))
       .map((s) => {
         const cl = s.cloneNode(true);
         cl.querySelectorAll('.katex-mathml, annotation').forEach((n) => n.remove());
@@ -620,7 +649,17 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
       const lines = codeText ? codeText.split('\n') : [];
       codeSnippets.push({ id: codeId, title, code: codeText, output: outText });
 
-      if (lines.length <= 16 && outText.split('\n').length <= 8) {
+      if (inlineAllCode) {
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const el = document.createElement('div');
+        el.className = 'bk-code';
+        el.innerHTML = `
+          <div class="bk-code-head"><span>${esc(title)}</span><span>${lines.length} lines · python</span></div>
+          ${codeText ? `<pre>${highlightPythonHtml(codeText)}</pre>` : ''}
+          ${outText ? `<pre class="bk-code-out">${esc(outText)}</pre>` : ''}
+        `;
+        blocks.push({ el, kind: 'code', codeMeta: { codeId, title, lines, outText } });
+      } else if (lines.length <= 16 && outText.split('\n').length <= 8) {
         const el = document.createElement('div');
         el.className = 'bk-code';
         const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -653,13 +692,14 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
       const introEl = node.querySelector('.lab-intro');
       let introHtml = '';
       if (introEl) {
-        const cl = introEl.cloneNode(true);
-        cl.querySelectorAll('.katex-mathml, annotation').forEach((n) => n.remove());
-        cl.querySelectorAll('p').forEach((p, idx) => {
-          if (idx > 0) p.insertAdjacentText('beforebegin', ' ');
-        });
-        introHtml = cl.textContent.replace(/\s+/g, ' ').trim();
-        if (introHtml.length > 260) introHtml = introHtml.slice(0, 255).replace(/\s\S*$/, '') + '…';
+        const cl = cleanCloned(introEl);
+        const firstP = cl.querySelector('p');
+        if (firstP) {
+          // Keep full KaTeX HTML intact inside the first paragraph (never slice HTML tags!)
+          introHtml = firstP.innerHTML.trim();
+        } else {
+          introHtml = cl.innerHTML.trim();
+        }
       }
 
       const stage = node.querySelector('.lab-stage');
@@ -829,9 +869,9 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
               ? ' key'
               : '';
         el.className = `bk-callout${extra}`;
-        const h3 = cl.querySelector('h3, .callout-title');
-        const titleHtml = h3 ? `<div class="bk-callout-title">${h3.textContent.trim()}</div>` : '';
-        if (h3) h3.remove();
+        const hHead = cl.querySelector('h2, h3, .callout-title');
+        const titleHtml = hHead ? `<div class="bk-callout-title">${hHead.innerHTML.trim()}</div>` : '';
+        if (hHead) hHead.remove();
         el.innerHTML = `${titleHtml}${cl.innerHTML}`;
         blocks.push({ el, kind: 'callout' });
         return;
@@ -892,7 +932,8 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         const el = document.createElement(tag);
         el.className = 'bk-list';
         el.innerHTML = cleanCloned(node).innerHTML;
-        blocks.push({ el, kind: 'list' });
+        const startAttr = tag === 'ol' ? (parseInt(node.getAttribute('start') || '1', 10) || 1) : 1;
+        blocks.push({ el, kind: 'list', listMeta: { tag, start: startAttr } });
         return;
       }
       if (node.classList.contains('katex-display') || node.classList.contains('math')) {
@@ -915,6 +956,70 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
 
     for (const child of Array.from(content.children)) {
       if (child.tagName.toLowerCase() === 'header' && child.classList.contains('hero')) continue;
+      if (modMeta.chId === 'md-00' && child.id === 'core-grid') {
+        const coreMods = [
+          { id: 'md-01', badge: 'MODULE 1', title: 'Introduction to Molecular Dynamics' },
+          { id: 'md-02', badge: 'MODULE 2', title: 'Physics of Molecular Dynamics' },
+          { id: 'md-03', badge: 'MODULE 3', title: 'Non-Bonded Interactions & Electrostatics' },
+          { id: 'md-04', badge: 'MODULE 4', title: 'Simulating One-Dimensional Systems' },
+          { id: 'md-05', badge: 'MODULE 5', title: 'The Sampling Challenge' },
+          { id: 'md-06', badge: 'MODULE 6', title: 'Umbrella Sampling & PMF Reconstruction' },
+          { id: 'md-07', badge: 'MODULE 7', title: 'Metadynamics' },
+          { id: 'md-08', badge: 'MODULE 8', title: 'Multi-Particle LJ Fluid Simulation' },
+        ];
+        const grid = document.createElement('div');
+        grid.className = 'bk-nav-grid';
+        for (const m of coreMods) {
+          const s = document.createElement('div');
+          s.className = 'bk-nav-slot';
+          s.dataset.bookNavId = m.id;
+          s.dataset.bookNavBadge = m.badge;
+          s.dataset.bookNavTitle = m.title;
+          grid.appendChild(s);
+        }
+        blocks.push({ el: grid, kind: 'nav-grid' });
+        const waterH = document.createElement('h3');
+        waterH.className = 'bk-h3';
+        waterH.textContent = '💧 Water track';
+        blocks.push({ el: waterH, kind: 'heading', keepWithNext: true });
+        const waterMods = [
+          { id: 'md-09', badge: 'MODULE 9', title: 'Building a Water Model (SPC / SPC/E)' },
+          { id: 'md-10', badge: 'MODULE 10', title: 'A Survey of Water Models' },
+          { id: 'md-11', badge: 'MODULE 11', title: 'MB-pol: Many-Body Quantum Chemistry' },
+          { id: 'md-12', badge: 'MODULE 12', title: 'Liquid Water: Simulation vs Experiment' },
+        ];
+        const wGrid = document.createElement('div');
+        wGrid.className = 'bk-nav-grid';
+        for (const m of waterMods) {
+          const s = document.createElement('div');
+          s.className = 'bk-nav-slot';
+          s.dataset.bookNavId = m.id;
+          s.dataset.bookNavBadge = m.badge;
+          s.dataset.bookNavTitle = m.title;
+          wGrid.appendChild(s);
+        }
+        blocks.push({ el: wGrid, kind: 'nav-grid' });
+        continue;
+      }
+      if (modMeta.chId === 'md-00' && child.id === 'supp-grid') {
+        const suppMods = [
+          { id: 'md-s1', badge: 'SUPPLEMENT S1', title: 'Choosing Good Collective Variables' },
+          { id: 'md-s2', badge: 'SUPPLEMENT S2', title: 'WHAM Walkthrough' },
+          { id: 'md-s3', badge: 'SUPPLEMENT S3', title: 'Particle Mesh Ewald in Detail' },
+        ];
+        const sGrid = document.createElement('div');
+        sGrid.className = 'bk-nav-grid';
+        for (const m of suppMods) {
+          const s = document.createElement('div');
+          s.className = 'bk-nav-slot';
+          s.dataset.bookNavId = m.id;
+          s.dataset.bookNavBadge = m.badge;
+          s.dataset.bookNavTitle = m.title;
+          sGrid.appendChild(s);
+        }
+        blocks.push({ el: sGrid, kind: 'nav-grid' });
+        continue;
+      }
       pushElement(child);
     }
 
@@ -986,6 +1091,145 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
       }
     }
 
+    const escCode = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function makeCodeChunkEl(codeId, title, chunkLines, startLine1, totalLines, outText, cont) {
+      const el = document.createElement('div');
+      el.className = 'bk-code';
+      const endLine1 = startLine1 + chunkLines.length - 1;
+      const headLabel = cont ? `${title} (cont.)` : title;
+      const rangeLabel = chunkLines.length < totalLines ? `lines ${startLine1}–${endLine1} / ${totalLines}` : `${totalLines} lines · python`;
+      const copySlot = !cont && codeId ? `<span class="bk-copy-slot" data-book-copy-id="${codeId}"></span>` : '';
+      el.innerHTML = `
+        <div class="bk-code-head"><span>${escCode(headLabel)}</span><span class="bk-code-head-right"><span>${rangeLabel}</span>${copySlot}</span></div>
+        <pre>${highlightPythonHtml(chunkLines.join('\n'))}</pre>
+        ${outText ? `<pre class="bk-code-out">${escCode(outText)}</pre>` : ''}
+      `;
+      return el;
+    }
+
+    function placeCodeWithFlow(blk) {
+      const meta = blk.codeMeta;
+      const MIN_HEAD_LINES = 8;
+      const MIN_TAIL_LINES = 4;
+      let startIdx = 0;
+      let isCont = false;
+      const total = meta.lines.length;
+
+      while (startIdx < total) {
+        const remLines = meta.lines.slice(startIdx);
+        const fullEl = makeCodeChunkEl(meta.codeId, meta.title, remLines, startIdx + 1, total, meta.outText, isCont);
+        const fullBlk = { el: fullEl, kind: 'code' };
+        if (tryAppend(cur, fullBlk)) return;
+
+        // Binary search the max number of lines from remLines that fit on the current page
+        // (allow testing ALL remLines when outText is present, so only outText overflows if the full code fits!)
+        const maxTry = remLines.length;
+        let lo = 1, hi = meta.outText ? maxTry : maxTry - 1, best = 0;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const candEl = makeCodeChunkEl(meta.codeId, meta.title, remLines.slice(0, mid), startIdx + 1, total, '', isCont);
+          const candBlk = { el: candEl, kind: 'code' };
+          if (tryAppend(cur, candBlk)) {
+            cur.contentEl.removeChild(candEl);
+            cur.items.pop();
+            best = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+
+        const tailCount = remLines.length - best;
+        const outLineCount = meta.outText ? meta.outText.split('\n').length + 1 : 0;
+        // Only split across pages if current page holds a meaningful chunk (>= 8 lines)
+        // AND avoids stranding a tiny tail (< 4 lines, counting any output block that flows with the tail).
+        const canSplit = best >= MIN_HEAD_LINES && (tailCount + outLineCount >= MIN_TAIL_LINES || cur.items.length === 0);
+        if (canSplit) {
+          const chunkEl = makeCodeChunkEl(meta.codeId, meta.title, remLines.slice(0, best), startIdx + 1, total, '', isCont);
+          cur.contentEl.appendChild(chunkEl);
+          cur.items.push({ el: chunkEl, kind: 'code' });
+          startIdx += best;
+          isCont = true;
+          startNextPage();
+          if (startIdx >= total && meta.outText) {
+            const outEl = document.createElement('div');
+            outEl.className = 'bk-code';
+            outEl.innerHTML = `<div class="bk-code-head"><span>${escCode(meta.title)} (output)</span><span>output</span></div><pre class="bk-code-out">${escCode(meta.outText)}</pre>`;
+            if (!tryAppend(cur, { el: outEl, kind: 'code' })) {
+              startNextPage();
+              cur.contentEl.appendChild(outEl);
+              cur.items.push({ el: outEl, kind: 'code' });
+            }
+          }
+        } else if (cur.items.length > 0) {
+          startNextPage();
+        } else {
+          // Empty page can't even fit 8 lines (extremely long wrapped lines) — force at least 1 chunk
+          const take = Math.max(1, best || remLines.length);
+          const chunkEl = makeCodeChunkEl(meta.codeId, meta.title, remLines.slice(0, take), startIdx + 1, total, take === remLines.length ? meta.outText : '', isCont);
+          cur.contentEl.appendChild(chunkEl);
+          cur.items.push({ el: chunkEl, kind: 'code' });
+          startIdx += take;
+          isCont = true;
+          if (startIdx < total) startNextPage();
+        }
+      }
+    }
+
+    function placeListWithFlow(blk) {
+      const items = Array.from(blk.el.children).filter((c) => c.tagName && c.tagName.toLowerCase() === 'li');
+      const tag = blk.listMeta.tag;
+      let startNum = blk.listMeta.start || 1;
+      let idx = 0;
+
+      while (idx < items.length) {
+        const listEl = document.createElement(tag);
+        listEl.className = 'bk-list';
+        if (tag === 'ol' && startNum !== 1) listEl.setAttribute('start', String(startNum));
+        cur.contentEl.appendChild(listEl);
+        const rec = { el: listEl, kind: 'list' };
+        cur.items.push(rec);
+
+        let added = 0;
+        while (idx < items.length) {
+          const li = items[idx].cloneNode(true);
+          listEl.appendChild(li);
+          const cRect = cur.contentEl.getBoundingClientRect();
+          const bRect = listEl.getBoundingClientRect();
+          if (cur.contentEl.scrollHeight <= cur.contentEl.clientHeight + 1 && bRect.bottom <= cRect.bottom - 4) {
+            added++;
+            idx++;
+          } else {
+            listEl.removeChild(li);
+            break;
+          }
+        }
+
+        if (added === 0) {
+          // Remove empty list wrapper
+          cur.contentEl.removeChild(listEl);
+          cur.items.pop();
+          if (cur.items.length > 0) {
+            startNextPage();
+          } else {
+            // Empty page fallback: force at least 1 <li> so we never loop infinitely
+            const single = document.createElement(tag);
+            single.className = 'bk-list';
+            if (tag === 'ol' && startNum !== 1) single.setAttribute('start', String(startNum));
+            single.appendChild(items[idx].cloneNode(true));
+            cur.contentEl.appendChild(single);
+            cur.items.push({ el: single, kind: 'list' });
+            idx++;
+            startNum++;
+            if (idx < items.length) startNextPage();
+          }
+        } else {
+          startNum += added;
+          if (idx < items.length) startNextPage();
+        }
+      }
+    }
+
     for (let i = 0; i < blocks.length; i++) {
       const blk = blocks[i];
       if (blk.pageBreakBefore && cur.items.length > 0) {
@@ -1009,6 +1253,18 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         }
         floatQueue.push(blk);
         startNextPage();
+        continue;
+      }
+
+      if (blk.codeMeta) {
+        placeCodeWithFlow(blk);
+        continue;
+      }
+
+      if (blk.listMeta && blk.el.children.length > 3) {
+        // Only split lists if they don't fit whole (and avoid orphan heading right before a split)
+        if (tryAppend(cur, blk)) continue;
+        placeListWithFlow(blk);
         continue;
       }
 
@@ -1068,6 +1324,16 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         ...norm(el.getBoundingClientRect()),
         id: el.dataset.bookCodeId,
       }));
+      const copies = Array.from(p.pageEl.querySelectorAll('[data-book-copy-id]')).map((el) => ({
+        ...norm(el.getBoundingClientRect()),
+        id: el.dataset.bookCopyId,
+      }));
+      const navs = Array.from(p.pageEl.querySelectorAll('[data-book-nav-id]')).map((el) => ({
+        ...norm(el.getBoundingClientRect()),
+        targetId: el.dataset.bookNavId,
+        badge: el.dataset.bookNavBadge || '',
+        title: el.dataset.bookNavTitle || el.dataset.bookNavId,
+      }));
 
       for (const item of p.items) {
         if (item.outlineTitle && !seenOutline.has(item.outlineTitle)) {
@@ -1089,6 +1355,8 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
         ctrls,
         quizzes,
         codes,
+        copies,
+        navs,
       });
     }
 
@@ -1107,7 +1375,7 @@ function buildMdBookLayoutInPage(outRelDir, modMeta) {
   })();
 }
 
-async function convertOne(cdp, port, modMeta, orderIdx) {
+async function convertOne(cdp, port, modMeta, orderIdx, opts = {}) {
   const relInput = `modules/${modMeta.file}`;
   const outRel = `assets/books/${modMeta.chId}`;
   const outAbs = path.join(ROOT, outRel);
@@ -1133,7 +1401,7 @@ async function convertOne(cdp, port, modMeta, orderIdx) {
   await loaded;
   await new Promise((r) => setTimeout(r, 350));
 
-  const expr = `(${buildMdBookLayoutInPage.toString()})(${JSON.stringify(outRel)}, ${JSON.stringify(modMeta)})`;
+  const expr = `(${buildMdBookLayoutInPage.toString()})(${JSON.stringify(outRel)}, ${JSON.stringify(modMeta)}, ${JSON.stringify(opts)})`;
   const evalRes = await cdp.send('Runtime.evaluate', {
     expression: expr,
     awaitPromise: true,
@@ -1198,12 +1466,14 @@ async function convertOne(cdp, port, modMeta, orderIdx) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const doAll = args.includes('--all');
+  const inlineCode = args.includes('--inline-code');
+  const posArgs = args.filter((a) => a !== '--inline-code');
+  const doAll = posArgs.includes('--all');
   let targets = [];
   if (doAll) {
     targets = MODULE_ORDER.map((m, i) => ({ mod: m, idx: i }));
-  } else if (args.length > 0) {
-    for (const a of args) {
+  } else if (posArgs.length > 0) {
+    for (const a of posArgs) {
       const base = path.basename(a);
       const idx = MODULE_ORDER.findIndex((m) => m.file === base || m.chId === a);
       if (idx >= 0) targets.push({ mod: MODULE_ORDER[idx], idx });
@@ -1224,7 +1494,7 @@ async function main() {
     await cdp.send('Runtime.enable');
 
     for (const t of targets) {
-      await convertOne(cdp, port, t.mod, t.idx);
+      await convertOne(cdp, port, t.mod, t.idx, { inlineCode });
     }
   } finally {
     if (cdp) cdp.close();

@@ -10,7 +10,7 @@ An interactive 3D book edition of
 [Molecular Dynamics Tutorial for Beginners](https://github.com/24ssuman/md-tutorial)
 by Suman Saha, rendered with the [Folio](https://github.com/proclus381/folio)
 WebGL book engine. All 15 modules (Core Track, Water Track, and Supplements)
-are typeset into a single 241-page volume. Simulations, plots, sliders,
+are typeset into a single 287-page volume. Simulations, plots, sliders,
 quizzes, and Python listings run live on the 3D pages; the original HTML
 modules remain available from the hub.
 

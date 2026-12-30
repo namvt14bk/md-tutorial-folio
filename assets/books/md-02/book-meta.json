@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-02",
   "htmlFile": "modules/02-physics.html",
-  "pages": 18,
-  "volumePages": 241,
+  "pages": 19,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-02/book.pdf",
   "outline": [
     {
@@ -61,32 +61,32 @@
     },
     {
       "title": "Statistical mechanics in MD",
-      "page": 11,
+      "page": 12,
       "depth": 0
     },
     {
       "title": "Lab 2.7: Temperature from kinetic energy",
-      "page": 12,
+      "page": 13,
       "depth": 1
     },
     {
       "title": "Periodic boundary conditions",
-      "page": 14,
-      "depth": 0
-    },
-    {
-      "title": "Minimum image convention",
       "page": 15,
       "depth": 0
     },
     {
-      "title": "Lab 2.8: Minimum image convention explorer",
+      "title": "Minimum image convention",
       "page": 16,
+      "depth": 0
+    },
+    {
+      "title": "Lab 2.8: Minimum image convention explorer",
+      "page": 17,
       "depth": 1
     },
     {
       "title": "Lab 2.9: Wrapping a coordinate back into the box",
-      "page": 17,
+      "page": 18,
       "depth": 1
     }
   ],

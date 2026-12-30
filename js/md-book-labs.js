@@ -143,12 +143,14 @@ function alphaColor(c, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, onOpenCode }) {
+export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, onOpenCode, onNavigateChapter }) {
   const chapterLoads = new Map();
   const chapters = new Map(); // chId -> { labsById, quizzesById, codeSnippetsById }
   const pageLabs = new Map(); // globalPage -> Array<rec>
   const pageQuizzes = new Map(); // globalPage -> Array<qRec>
   const pageCodes = new Map(); // globalPage -> Array<{ rect, snippet, pageW, pageH }>
+  const pageCopies = new Map(); // globalPage -> Array<cRec>
+  const pageNavs = new Map(); // globalPage -> Array<nRec>
   const uploadBufs = new Map(); // tag -> reusable offscreen canvas
   let engineReady = null;
 
@@ -924,12 +926,23 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
       // Execute inline scripts with isolated MD reference
       const inlineScripts = Array.from(doc.querySelectorAll('script')).filter((s) => !s.src && s.textContent.trim().length > 20);
       const safeIO = class { observe() {} unobserve() {} disconnect() {} };
+      const safeDoc = chId === 'md-00'
+        ? new Proxy(document, {
+            get(target, prop) {
+              if (prop === 'getElementById') {
+                return (id) => target.getElementById(id) || { innerHTML: '', textContent: '', addEventListener() {} };
+              }
+              const v = target[prop];
+              return typeof v === 'function' ? v.bind(target) : v;
+            },
+          })
+        : document;
       for (const s of inlineScripts) {
         const src = s.textContent;
         if (!src.includes('MD.lab') && !src.includes('MD.phys') && !src.includes('MD.water')) continue;
         try {
-          const fn = new Function('MD', 'Plotly', 'IntersectionObserver', src);
-          fn(shimMD, { react: () => {}, newPlot: () => {}, Plots: { resize: () => {} } }, safeIO);
+          const fn = new Function('MD', 'Plotly', 'IntersectionObserver', 'document', src);
+          fn(shimMD, { react: () => {}, newPlot: () => {}, Plots: { resize: () => {} } }, safeIO, safeDoc);
         } catch (err) {
           console.warn(`[MdBookLabs] Script error in ${chId}:`, err);
         }
@@ -944,9 +957,113 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
     return p;
   }
 
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch {}
+  }
+
+  function renderCopyBtn(cRec) {
+    if (!cRec.globalPage || !cRec.rect) return;
+    const w = 156;
+    const h = 44;
+    if (!cRec.canvas) {
+      cRec.canvas = document.createElement('canvas');
+      cRec.canvas.width = w;
+      cRec.canvas.height = h;
+    }
+    const ctx = cRec.canvas.getContext('2d');
+    // Match .bk-code-head background so the rounded button sits cleanly inside the header bar
+    ctx.fillStyle = '#eef2f6';
+    ctx.fillRect(0, 0, w, h);
+
+    const copied = cRec.state === 'copied';
+    const inset = copied ? 2 : 1;
+    roundRectPath(ctx, inset, inset + (copied ? 1.5 : 0), w - inset * 2, h - inset * 2 - (copied ? 1 : 0), 8);
+    ctx.fillStyle = copied ? '#166534' : '#e8e2d5';
+    ctx.fill();
+    ctx.strokeStyle = copied ? 'rgba(0,0,0,0.2)' : '#b4aca0';
+    ctx.lineWidth = copied ? 2.4 : 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = copied ? '#ffffff' : '#1f1a17';
+    ctx.font = '600 21px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(copied ? '✓ Copied' : 'Copy', w / 2, h / 2 + (copied ? 1.5 : 0.5));
+
+    uploadScaled(cRec.globalPage, cRec.pageW, cRec.pageH, cRec.rect, cRec.canvas, `copy:${cRec.chId}:${cRec.id}`, false);
+  }
+
+  function renderNavBtn(nRec) {
+    if (!nRec.globalPage || !nRec.rect) return;
+    const w = 840;
+    const h = 122;
+    if (!nRec.canvas) {
+      nRec.canvas = document.createElement('canvas');
+      nRec.canvas.width = w;
+      nRec.canvas.height = h;
+    }
+    const ctx = nRec.canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const active = nRec.state === 'pressed';
+    const inset = active ? 5 : 2;
+    const yShift = active ? 2 : 0;
+    roundRectPath(ctx, inset, inset + yShift, w - inset * 2, h - inset * 2 - (active ? 1 : 0), 12);
+    ctx.fillStyle = active ? '#1b3b5a' : '#f4f0e6';
+    ctx.fill();
+    ctx.strokeStyle = active ? '#132a42' : '#c8c0b4';
+    ctx.lineWidth = active ? 3.5 : 2.5;
+    ctx.stroke();
+
+    // Left accent bar (classic hardcover module marker)
+    if (!active) {
+      ctx.save();
+      roundRectPath(ctx, inset, inset + yShift, w - inset * 2, h - inset * 2, 12);
+      ctx.clip();
+      ctx.fillStyle = /^md-s/i.test(nRec.targetId) ? '#475569' : Number(nRec.targetId.replace(/\D+/g, '')) >= 9 ? '#0369a1' : '#1b3b5a';
+      ctx.fillRect(inset, inset + yShift, 10, h - inset * 2);
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = active ? 'rgba(255,255,255,0.85)' : '#1b3b5a';
+    ctx.fillText(String(nRec.badge || '').toUpperCase(), 30, 18 + yShift);
+
+    ctx.font = '700 30px Georgia, serif';
+    ctx.fillStyle = active ? '#ffffff' : '#1c1917';
+    ctx.fillText(String(nRec.title || ''), 30, 52 + yShift, w - 104);
+
+    // Right jump chevron
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 36px system-ui, sans-serif';
+    ctx.fillStyle = active ? '#ffffff' : '#64748b';
+    ctx.fillText('›', w - 28, h / 2 + yShift);
+
+    uploadScaled(nRec.globalPage, nRec.pageW, nRec.pageH, nRec.rect, nRec.canvas, `nav:${nRec.chId}:${nRec.targetId}`, false);
+  }
+
   async function stampPage(globalPage, chId, htmlFile, codeSnippets, pm) {
     if (!pm) return;
-    const hasAnything = (pm.labs?.length || 0) + (pm.quizzes?.length || 0) + (pm.codes?.length || 0) > 0;
+    const hasAnything = (pm.labs?.length || 0) + (pm.quizzes?.length || 0) + (pm.codes?.length || 0) + (pm.copies?.length || 0) + (pm.navs?.length || 0) > 0;
     if (!hasAnything) return;
     const entry = await ensureChapter(chId, htmlFile, codeSnippets);
     if (!entry) return;
@@ -992,6 +1109,47 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
       if (snippet) cList.push({ rect: cr, snippet });
     }
     if (cList.length) pageCodes.set(globalPage, cList);
+
+    const cpList = [];
+    for (const cr of pm.copies || []) {
+      const snippet = entry.codeSnippetsById.get(cr.id);
+      if (!snippet) continue;
+      const cRec = {
+        chId,
+        id: cr.id,
+        code: snippet.code || '',
+        rect: cr,
+        globalPage,
+        pageW: pm.w || 2048,
+        pageH: pm.h || 2650,
+        canvas: null,
+        state: 'idle',
+        timer: 0,
+      };
+      renderCopyBtn(cRec);
+      cpList.push(cRec);
+    }
+    if (cpList.length) pageCopies.set(globalPage, cpList);
+
+    const nList = [];
+    for (const nr of pm.navs || []) {
+      const nRec = {
+        chId,
+        targetId: nr.targetId,
+        badge: nr.badge || '',
+        title: nr.title || nr.targetId,
+        rect: nr,
+        globalPage,
+        pageW: pm.w || 2048,
+        pageH: pm.h || 2650,
+        canvas: null,
+        state: 'idle',
+        timer: 0,
+      };
+      renderNavBtn(nRec);
+      nList.push(nRec);
+    }
+    if (nList.length) pageNavs.set(globalPage, nList);
   }
 
   function hasRunningLab(visPages) {
@@ -1046,6 +1204,14 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
   }
 
   function hitLabAt(pageNum, u, v) {
+    // Check interactive Course Home chapter jump buttons
+    for (const nRec of pageNavs.get(pageNum) || []) {
+      if (nRec.rect && hitBox(u, v, nRec.rect)) return { type: 'nav', nRec };
+    }
+    // Check inline Copy Code buttons (paper-textured, rendered right in .bk-code-head)
+    for (const cRec of pageCopies.get(pageNum) || []) {
+      if (cRec.rect && hitBox(u, v, cRec.rect)) return { type: 'copy', cRec };
+    }
     // Check code listing hotspots
     for (const c of pageCodes.get(pageNum) || []) {
       if (hitBox(u, v, c.rect)) return { type: 'code', snippet: c.snippet };
@@ -1111,6 +1277,35 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
 
   function handlePointerDown(hit, u) {
     if (!hit) return false;
+    if (hit.type === 'nav') {
+      const nRec = hit.nRec;
+      nRec.state = 'pressed';
+      renderNavBtn(nRec);
+      if (nRec.timer) window.clearTimeout(nRec.timer);
+      nRec.timer = window.setTimeout(() => {
+        nRec.timer = 0;
+        if (nRec.globalPage) {
+          nRec.state = 'idle';
+          renderNavBtn(nRec);
+        }
+        onNavigateChapter && onNavigateChapter(nRec.targetId);
+      }, 210);
+      return true;
+    }
+    if (hit.type === 'copy') {
+      const cRec = hit.cRec;
+      copyTextToClipboard(cRec.code);
+      cRec.state = 'copied';
+      renderCopyBtn(cRec);
+      if (cRec.timer) window.clearTimeout(cRec.timer);
+      cRec.timer = window.setTimeout(() => {
+        cRec.timer = 0;
+        if (!cRec.globalPage) return;
+        cRec.state = 'idle';
+        renderCopyBtn(cRec);
+      }, 1150);
+      return true;
+    }
     if (hit.type === 'code') {
       onOpenCode && onOpenCode(hit.snippet);
       return true;
@@ -1201,6 +1396,26 @@ export function createMdBookLabBridge({ onUploadSubCanvas, onWakeLoop, onToast, 
         releaseUploadBuf(`ctrl:quiz:${q.chId}:${q.id}`);
       }
       pageQuizzes.delete(pageNum);
+    }
+    const cpList = pageCopies.get(pageNum);
+    if (cpList) {
+      for (const cRec of cpList) {
+        if (cRec.timer) { window.clearTimeout(cRec.timer); cRec.timer = 0; }
+        cRec.globalPage = 0;
+        if (cRec.canvas) { cRec.canvas.width = 1; cRec.canvas.height = 1; cRec.canvas = null; }
+        releaseUploadBuf(`copy:${cRec.chId}:${cRec.id}`);
+      }
+      pageCopies.delete(pageNum);
+    }
+    const nList = pageNavs.get(pageNum);
+    if (nList) {
+      for (const nRec of nList) {
+        if (nRec.timer) { window.clearTimeout(nRec.timer); nRec.timer = 0; }
+        nRec.globalPage = 0;
+        if (nRec.canvas) { nRec.canvas.width = 1; nRec.canvas.height = 1; nRec.canvas = null; }
+        releaseUploadBuf(`nav:${nRec.chId}:${nRec.targetId}`);
+      }
+      pageNavs.delete(pageNum);
     }
     pageCodes.delete(pageNum);
   }

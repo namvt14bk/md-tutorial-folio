@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-s2",
   "htmlFile": "modules/s2-wham.html",
-  "pages": 18,
-  "volumePages": 241,
+  "pages": 21,
+  "volumePages": 287,
   "pdfFile": "assets/books/md-s2/book.pdf",
   "outline": [
     {
@@ -36,67 +36,67 @@
     },
     {
       "title": "Lab S2.2: Harmonic umbrella biases and biased potentials",
-      "page": 5,
-      "depth": 1
-    },
-    {
-      "title": "Lab S2.3: Biased densities and biased PMFs per window",
       "page": 6,
       "depth": 1
     },
     {
-      "title": "Synthetic umbrella data",
+      "title": "Lab S2.3: Biased densities and biased PMFs per window",
       "page": 7,
+      "depth": 1
+    },
+    {
+      "title": "Synthetic umbrella data",
+      "page": 8,
       "depth": 0
     },
     {
       "title": "Lab S2.4: Synthetic umbrella histograms and overlap matrix",
-      "page": 8,
+      "page": 10,
       "depth": 1
     },
     {
       "title": "The WHAM equations",
-      "page": 9,
+      "page": 11,
       "depth": 0
     },
     {
       "title": "Lab S2.5: WHAM, one iteration at a time",
-      "page": 11,
-      "depth": 1
-    },
-    {
-      "title": "Reconstructed vs true PMF",
-      "page": 12,
-      "depth": 0
-    },
-    {
-      "title": "Lab S2.6: WHAM reconstruction quality",
-      "page": 12,
-      "depth": 1
-    },
-    {
-      "title": "Lab S2.7: WHAM convergence trace",
       "page": 14,
       "depth": 1
     },
     {
-      "title": "How WHAM stitches windows",
+      "title": "Reconstructed vs true PMF",
       "page": 15,
+      "depth": 0
+    },
+    {
+      "title": "Lab S2.6: WHAM reconstruction quality",
+      "page": 16,
+      "depth": 1
+    },
+    {
+      "title": "Lab S2.7: WHAM convergence trace",
+      "page": 17,
+      "depth": 1
+    },
+    {
+      "title": "How WHAM stitches windows",
+      "page": 18,
       "depth": 0
     },
     {
       "title": "Lab S2.8: Which window contributes where",
-      "page": 15,
+      "page": 18,
       "depth": 1
     },
     {
       "title": "Experiment: poor overlap",
-      "page": 16,
+      "page": 19,
       "depth": 0
     },
     {
       "title": "Lab S2.9: WHAM in real time",
-      "page": 17,
+      "page": 20,
       "depth": 1
     }
   ],

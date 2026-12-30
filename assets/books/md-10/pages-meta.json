@@ -7,7 +7,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 2,
@@ -17,7 +19,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 3,
@@ -27,7 +31,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 4,
@@ -37,7 +43,7 @@
     "labs": [
       {
         "x": 0.07129,
-        "y": 0.06792,
+        "y": 0.06943,
         "w": 0.85742,
         "h": 0.30642,
         "id": "lab-geo"
@@ -46,7 +52,7 @@
     "ctrls": [
       {
         "x": 0.07129,
-        "y": 0.37434,
+        "y": 0.37585,
         "w": 0.85742,
         "h": 0.07849,
         "id": "lab-geo",
@@ -54,7 +60,9 @@
       }
     ],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 5,
@@ -66,13 +74,15 @@
     "quizzes": [
       {
         "x": 0.08691,
-        "y": 0.23072,
+        "y": 0.23223,
         "w": 0.82617,
         "h": 0.08151,
         "id": "q1"
       }
     ],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 6,
@@ -82,7 +92,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 7,
@@ -92,7 +104,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 8,
@@ -102,7 +116,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 9,
@@ -112,7 +128,7 @@
     "labs": [
       {
         "x": 0.07129,
-        "y": 0.19542,
+        "y": 0.19693,
         "w": 0.85742,
         "h": 0.26415,
         "id": "lab-vs"
@@ -121,7 +137,7 @@
     "ctrls": [
       {
         "x": 0.07129,
-        "y": 0.45958,
+        "y": 0.46108,
         "w": 0.85742,
         "h": 0.04528,
         "id": "lab-vs",
@@ -129,7 +145,9 @@
       }
     ],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 10,
@@ -139,7 +157,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 11,
@@ -149,7 +169,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 12,
@@ -159,7 +181,9 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   },
   {
     "page": 13,
@@ -169,16 +193,8 @@
     "labs": [],
     "ctrls": [],
     "quizzes": [],
-    "codes": []
-  },
-  {
-    "page": 14,
-    "w": 2048,
-    "h": 2650,
-    "pdfFile": "assets/books/md-10/book.pdf",
-    "labs": [],
-    "ctrls": [],
-    "quizzes": [],
-    "codes": []
+    "codes": [],
+    "copies": [],
+    "navs": []
   }
 ]

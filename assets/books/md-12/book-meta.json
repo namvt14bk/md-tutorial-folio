@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-12",
   "htmlFile": "modules/12-water-properties.html",
-  "pages": 13,
-  "volumePages": 241,
+  "pages": 19,
+  "volumePages": 286,
   "pdfFile": "assets/books/md-12/book.pdf",
   "outline": [
     {
@@ -26,37 +26,37 @@
     },
     {
       "title": "Energy and heat of vaporisation",
-      "page": 4,
-      "depth": 0
-    },
-    {
-      "title": "Structure",
-      "page": 6,
-      "depth": 0
-    },
-    {
-      "title": "Diffusion",
       "page": 7,
       "depth": 0
     },
     {
+      "title": "Structure",
+      "page": 11,
+      "depth": 0
+    },
+    {
+      "title": "Diffusion",
+      "page": 12,
+      "depth": 0
+    },
+    {
       "title": "Dielectric constant",
-      "page": 8,
+      "page": 14,
       "depth": 0
     },
     {
       "title": "Pressure and density",
-      "page": 9,
+      "page": 15,
       "depth": 0
     },
     {
       "title": "Putting it together",
-      "page": 10,
+      "page": 16,
       "depth": 0
     },
     {
       "title": "Lab 12.1: Water property dashboard (browser engine)",
-      "page": 11,
+      "page": 17,
       "depth": 1
     }
   ],

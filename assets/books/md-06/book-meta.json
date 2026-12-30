@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-06",
   "htmlFile": "modules/06-umbrella.html",
-  "pages": 16,
-  "volumePages": 241,
+  "pages": 21,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-06/book.pdf",
   "outline": [
     {
@@ -21,12 +21,12 @@
     },
     {
       "title": "The idea behind biasing",
-      "page": 2,
+      "page": 3,
       "depth": 0
     },
     {
       "title": "Lab 6.1: Bias potential explorer",
-      "page": 3,
+      "page": 4,
       "depth": 1
     },
     {
@@ -41,27 +41,27 @@
     },
     {
       "title": "Lab 6.2: Multi-window umbrella sampling",
-      "page": 7,
+      "page": 9,
       "depth": 1
     },
     {
       "title": "Lab 6.3: Watch the umbrella windows sample",
-      "page": 8,
+      "page": 10,
       "depth": 1
     },
     {
       "title": "PMF reconstruction with WHAM",
-      "page": 10,
+      "page": 12,
       "depth": 0
     },
     {
       "title": "Lab 6.4: WHAM reconstruction of the PMF",
-      "page": 13,
+      "page": 17,
       "depth": 1
     },
     {
       "title": "Lab 6.5: Convergence of the PMF with increasing data",
-      "page": 14,
+      "page": 20,
       "depth": 1
     }
   ],

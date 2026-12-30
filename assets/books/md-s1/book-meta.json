@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-s1",
   "htmlFile": "modules/s1-choosing-cvs.html",
-  "pages": 16,
-  "volumePages": 241,
+  "pages": 19,
+  "volumePages": 287,
   "pdfFile": "assets/books/md-s1/book.pdf",
   "outline": [
     {
@@ -26,52 +26,52 @@
     },
     {
       "title": "Lab S1.1: 2D Potential of Mean Force F(q₁, q₂)",
-      "page": 4,
-      "depth": 1
-    },
-    {
-      "title": "Lab S1.2: 3D Surface of the 2D PMF",
       "page": 5,
       "depth": 1
     },
     {
-      "title": "Projecting onto 1D CVs",
+      "title": "Lab S1.2: 3D Surface of the 2D PMF",
       "page": 6,
+      "depth": 1
+    },
+    {
+      "title": "Projecting onto 1D CVs",
+      "page": 8,
       "depth": 0
     },
     {
       "title": "Lab S1.3: 1D PMFs along q₁ and q₂: projection vs. slice",
-      "page": 7,
-      "depth": 1
-    },
-    {
-      "title": "Lab S1.4: Comparison of Barrier Heights for Candidate CVs",
-      "page": 8,
-      "depth": 1
-    },
-    {
-      "title": "Good vs bad CVs",
-      "page": 9,
-      "depth": 0
-    },
-    {
-      "title": "Lab S1.5: Rotate the CV: when does the barrier appear?",
       "page": 10,
       "depth": 1
     },
     {
-      "title": "What makes a good CV?",
+      "title": "Lab S1.4: Comparison of Barrier Heights for Candidate CVs",
       "page": 11,
+      "depth": 1
+    },
+    {
+      "title": "Good vs bad CVs",
+      "page": 12,
+      "depth": 0
+    },
+    {
+      "title": "Lab S1.5: Rotate the CV: when does the barrier appear?",
+      "page": 13,
+      "depth": 1
+    },
+    {
+      "title": "What makes a good CV?",
+      "page": 14,
       "depth": 0
     },
     {
       "title": "Choosing CVs in practice",
-      "page": 13,
+      "page": 16,
       "depth": 0
     },
     {
       "title": "Lab S1.6: 2D Langevin trajectory projected onto a CV",
-      "page": 14,
+      "page": 17,
       "depth": 1
     }
   ],

@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-09",
   "htmlFile": "modules/09-water-model.html",
-  "pages": 12,
-  "volumePages": 241,
+  "pages": 14,
+  "volumePages": 287,
   "pdfFile": "assets/books/md-09/book.pdf",
   "outline": [
     {
@@ -41,17 +41,17 @@
     },
     {
       "title": "Charges and Lennard-Jones",
-      "page": 7,
-      "depth": 0
-    },
-    {
-      "title": "Running water in ASE",
       "page": 8,
       "depth": 0
     },
     {
+      "title": "Running water in ASE",
+      "page": 9,
+      "depth": 0
+    },
+    {
       "title": "Lab 9.3: A box of liquid water in your browser",
-      "page": 10,
+      "page": 12,
       "depth": 1
     }
   ],

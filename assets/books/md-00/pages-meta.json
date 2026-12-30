@@ -1,0 +1,179 @@
+[
+  {
+    "page": 1,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-00/book.pdf",
+    "labs": [
+      {
+        "x": 0.07129,
+        "y": 0.18814,
+        "w": 0.85742,
+        "h": 0.24151,
+        "id": "lab-hero"
+      }
+    ],
+    "ctrls": [
+      {
+        "x": 0.07129,
+        "y": 0.42965,
+        "w": 0.85742,
+        "h": 0.07849,
+        "id": "lab-hero",
+        "spec": "panels=2;ro=0;s=2;sel=0;chk=0;b=1"
+      }
+    ],
+    "quizzes": [],
+    "codes": [],
+    "copies": [],
+    "navs": []
+  },
+  {
+    "page": 2,
+    "w": 2048,
+    "h": 2650,
+    "pdfFile": "assets/books/md-00/book.pdf",
+    "labs": [],
+    "ctrls": [],
+    "quizzes": [],
+    "codes": [],
+    "copies": [],
+    "navs": [
+      {
+        "x": 0.07031,
+        "y": 0.12915,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-01",
+        "badge": "MODULE 1",
+        "title": "Introduction to Molecular Dynamics"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.12915,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-02",
+        "badge": "MODULE 2",
+        "title": "Physics of Molecular Dynamics"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.18274,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-03",
+        "badge": "MODULE 3",
+        "title": "Non-Bonded Interactions & Electrostatics"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.18274,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-04",
+        "badge": "MODULE 4",
+        "title": "Simulating One-Dimensional Systems"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.23632,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-05",
+        "badge": "MODULE 5",
+        "title": "The Sampling Challenge"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.23632,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-06",
+        "badge": "MODULE 6",
+        "title": "Umbrella Sampling & PMF Reconstruction"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.28991,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-07",
+        "badge": "MODULE 7",
+        "title": "Metadynamics"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.28991,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-08",
+        "badge": "MODULE 8",
+        "title": "Multi-Particle LJ Fluid Simulation"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.3734,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-09",
+        "badge": "MODULE 9",
+        "title": "Building a Water Model (SPC / SPC/E)"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.3734,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-10",
+        "badge": "MODULE 10",
+        "title": "A Survey of Water Models"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.42698,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-11",
+        "badge": "MODULE 11",
+        "title": "MB-pol: Many-Body Quantum Chemistry"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.42698,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-12",
+        "badge": "MODULE 12",
+        "title": "Liquid Water: Simulation vs Experiment"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.51047,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-s1",
+        "badge": "SUPPLEMENT S1",
+        "title": "Choosing Good Collective Variables"
+      },
+      {
+        "x": 0.50439,
+        "y": 0.51047,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-s2",
+        "badge": "SUPPLEMENT S2",
+        "title": "WHAM Walkthrough"
+      },
+      {
+        "x": 0.07031,
+        "y": 0.56406,
+        "w": 0.42529,
+        "h": 0.04679,
+        "targetId": "md-s3",
+        "badge": "SUPPLEMENT S3",
+        "title": "Particle Mesh Ewald in Detail"
+      }
+    ]
+  }
+]

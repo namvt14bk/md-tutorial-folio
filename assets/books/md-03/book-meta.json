@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-03",
   "htmlFile": "modules/03-nonbonded.html",
-  "pages": 22,
-  "volumePages": 241,
+  "pages": 25,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-03/book.pdf",
   "outline": [
     {
@@ -26,67 +26,67 @@
     },
     {
       "title": "Lab 3.1: Lennard-Jones explorer",
-      "page": 3,
-      "depth": 1
-    },
-    {
-      "title": "Lab 3.2: Truncated vs. shifted at the cutoff",
       "page": 5,
       "depth": 1
     },
     {
-      "title": "Coulomb & long-range forces",
+      "title": "Lab 3.2: Truncated vs. shifted at the cutoff",
       "page": 7,
+      "depth": 1
+    },
+    {
+      "title": "Coulomb & long-range forces",
+      "page": 9,
       "depth": 0
     },
     {
       "title": "Lab 3.3: How fast do 1/r and 1/r⁶ fade?",
-      "page": 8,
-      "depth": 1
-    },
-    {
-      "title": "Lab 3.4: Conditional convergence in a real crystal: the NaCl Madelung constant",
       "page": 10,
       "depth": 1
     },
     {
-      "title": "Ewald summation",
-      "page": 11,
-      "depth": 0
-    },
-    {
-      "title": "Lab 3.5: Ewald's split, drawn along a periodic line of charges",
+      "title": "Lab 3.4: Conditional convergence in a real crystal: the NaCl Madelung constant",
       "page": 12,
       "depth": 1
     },
     {
-      "title": "Lab 3.6: Ewald real-space damping and its reciprocal-space price",
+      "title": "Ewald summation",
+      "page": 13,
+      "depth": 0
+    },
+    {
+      "title": "Lab 3.5: Ewald's split, drawn along a periodic line of charges",
       "page": 14,
       "depth": 1
     },
     {
-      "title": "Lab 3.7: Ewald summation for NaCl: one answer, any α",
-      "page": 15,
+      "title": "Lab 3.6: Ewald real-space damping and its reciprocal-space price",
+      "page": 17,
       "depth": 1
     },
     {
-      "title": "Particle Mesh Ewald",
-      "page": 17,
-      "depth": 0
-    },
-    {
-      "title": "Lab 3.8: How the cost grows with system size",
+      "title": "Lab 3.7: Ewald summation for NaCl: one answer, any α",
       "page": 18,
       "depth": 1
     },
     {
-      "title": "Summary",
+      "title": "Particle Mesh Ewald",
       "page": 20,
       "depth": 0
     },
     {
+      "title": "Lab 3.8: How the cost grows with system size",
+      "page": 21,
+      "depth": 1
+    },
+    {
+      "title": "Summary",
+      "page": 23,
+      "depth": 0
+    },
+    {
       "title": "Exercises",
-      "page": 20,
+      "page": 23,
       "depth": 0
     }
   ],

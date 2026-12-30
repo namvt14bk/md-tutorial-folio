@@ -289,11 +289,13 @@ async function bootMdBook() {
     const ch = volumeChapters[i];
     const { bm } = allMetaResults[i];
     if (bm && Array.isArray(bm.outline)) {
-      ch.items = bm.outline.map((o) => ({
-        title: String(o.title || '').trim(),
-        page: ch.startPage + Math.max(0, (Number(o.page) || 1) - 1),
-        depth: Number(o.depth) || 0,
-      }));
+      ch.items = bm.outline
+        .slice(1)
+        .map((o) => ({
+          title: String(o.title || '').trim(),
+          page: ch.startPage + Math.max(0, (Number(o.page) || 1) - 1),
+          depth: Number(o.depth) || 0,
+        }));
     }
     if (bm && Array.isArray(bm.codeSnippets)) ch.codeSnippets = bm.codeSnippets;
   }
@@ -301,7 +303,7 @@ async function bootMdBook() {
   const totalVolumePages = volumeChapters.reduce((s, c) => s + c.pages, 0);
   const volumeOutline = volumeChapters.flatMap((c) => [
     { title: c.shortTitle, page: c.startPage, depth: 0 },
-    ...c.items.slice(1).map((it) => ({ title: it.title, page: it.page, depth: Math.max(1, it.depth + 1) })),
+    ...c.items.map((it) => ({ title: it.title, page: it.page, depth: Math.max(1, it.depth + 1) })),
   ]);
 
   function findChapterForPage(globalPage) {
@@ -513,6 +515,12 @@ async function bootMdBook() {
     onWakeLoop: () => wakeLabLoop(),
     onToast: (msg) => app.ui?.toast?.(msg),
     onOpenCode: openCodeModal,
+    onNavigateChapter: (chId) => {
+      const ch = volumeChapters.find((c) => c.id === chId);
+      if (!ch) return;
+      const targetS = ch.startPage <= 1 ? 0 : Math.floor(ch.startPage / 2);
+      reader.jumpTo(targetS);
+    },
   });
 
   function getVisiblePages() {
@@ -731,6 +739,15 @@ async function bootMdBook() {
   };
   meta.look = { ...chooseLook(meta), cloth: '#1b3b5a', coverMode: 'stamped' };
 
+  // Strip any stale virtual books (e.g. from another Folio app sharing the same localhost origin/IndexedDB)
+  if (Array.isArray(app.metas)) {
+    app.metas = app.metas.filter((m) => m && m.id === BOOK_ID || !/^feynman-/i.test(String(m?.id || '')));
+  }
+  if (app.shelf?.all) {
+    for (const k of Array.from(app.shelf.all.keys())) {
+      if (k !== BOOK_ID && /^feynman-/i.test(String(k))) app.shelf.all.delete(k);
+    }
+  }
   const entry = app.shelf.buildEntry(meta);
   app.shelf.all.set(BOOK_ID, entry);
   if (!app.metas.some((m) => m.id === BOOK_ID)) app.metas.unshift(meta);
@@ -744,6 +761,8 @@ async function bootMdBook() {
 
   await reader.open(entry, { at: initSpread === 0 ? 1 : initSpread * 2 });
   reader.outline = volumeOutline;
+  reader.bookChapters = volumeChapters;
+  reader.bookVolTitle = rawVol.title || 'Molecular Dynamics Tutorial';
   if (typeof app.ui?.onOutline === 'function') app.ui.onOutline(volumeOutline);
 
   reader.phase = 'reading';
@@ -1050,7 +1069,9 @@ async function bootMdBook() {
       hit.type === 'check' ||
       hit.type === 'select' ||
       hit.type === 'quiz' ||
-      hit.type === 'code'
+      hit.type === 'code' ||
+      hit.type === 'copy' ||
+      hit.type === 'nav'
     ));
   }
 

@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "start": "node server.js",
-    "build:books": "node tools/md-to-3d-book.mjs --all"
+    "build:books": "node tools/md-to-3d-book.mjs --inline-code --all"
   },
   "engines": {
     "node": ">=20"

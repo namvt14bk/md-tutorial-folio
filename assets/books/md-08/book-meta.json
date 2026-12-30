@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-08",
   "htmlFile": "modules/08-lj-fluid.html",
-  "pages": 24,
-  "volumePages": 241,
+  "pages": 32,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-08/book.pdf",
   "outline": [
     {
@@ -26,52 +26,52 @@
     },
     {
       "title": "Lab 8.1: Build the fcc argon box",
-      "page": 6,
+      "page": 7,
       "depth": 1
     },
     {
       "title": "Lab 8.2: Energy minimisation of the 500-atom box",
-      "page": 8,
-      "depth": 1
-    },
-    {
-      "title": "Lab 8.3: MaxwellBoltzmannDistribution + Stationary",
       "page": 9,
       "depth": 1
     },
     {
-      "title": "Running NVT with ASE",
+      "title": "Lab 8.3: MaxwellBoltzmannDistribution + Stationary",
       "page": 10,
+      "depth": 1
+    },
+    {
+      "title": "Running NVT with ASE",
+      "page": 11,
       "depth": 0
     },
     {
       "title": "Lab 8.4: Langevin NVT run of 500 argon atoms",
-      "page": 11,
-      "depth": 1
-    },
-    {
-      "title": "Analyzing the LJ fluid",
-      "page": 13,
-      "depth": 0
-    },
-    {
-      "title": "Lab 8.5: get_rdf: final state vs time average",
       "page": 14,
       "depth": 1
     },
     {
+      "title": "Analyzing the LJ fluid",
+      "page": 17,
+      "depth": 0
+    },
+    {
+      "title": "Lab 8.5: get_rdf: final state vs time average",
+      "page": 19,
+      "depth": 1
+    },
+    {
       "title": "Lab 8.6: Phase explorer: temperature, density and g(r)",
-      "page": 16,
+      "page": 21,
       "depth": 1
     },
     {
       "title": "Rahman's argon (1964)",
-      "page": 19,
+      "page": 24,
       "depth": 0
     },
     {
       "title": "Lab 8.7: Rahman's 1964 liquid argon, run in your browser",
-      "page": 22,
+      "page": 29,
       "depth": 1
     }
   ],

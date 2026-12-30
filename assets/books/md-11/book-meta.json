@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-11",
   "htmlFile": "modules/11-mb-pol.html",
-  "pages": 14,
-  "volumePages": 241,
+  "pages": 11,
+  "volumePages": 285,
   "pdfFile": "assets/books/md-11/book.pdf",
   "outline": [
     {
@@ -20,23 +20,28 @@
       "depth": 0
     },
     {
+      "title": "Lab 11.1: The many-body expansion of a water ring (a toy polarisable model, not MB-pol)",
+      "page": 2,
+      "depth": 1
+    },
+    {
       "title": "Anatomy of MB-pol",
       "page": 4,
       "depth": 0
     },
     {
       "title": "What it reproduces",
-      "page": 7,
+      "page": 6,
       "depth": 0
     },
     {
-      "title": "Lab 11.1: MB-pol with classical and quantum nuclei, relative to experiment",
-      "page": 8,
+      "title": "Lab 11.2: MB-pol with classical and quantum nuclei, relative to experiment",
+      "page": 7,
       "depth": 1
     },
     {
       "title": "Limits and practical use",
-      "page": 10,
+      "page": 9,
       "depth": 0
     }
   ],

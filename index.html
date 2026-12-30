@@ -100,6 +100,7 @@
         const startPage = cursor;
         const endPage = cursor + ch.pages - 1;
         cursor += ch.pages;
+        if (chId === 'md-00') continue;
 
         const num = chId.replace(/^md-/, '');
         const isSupp = num.startsWith('s');

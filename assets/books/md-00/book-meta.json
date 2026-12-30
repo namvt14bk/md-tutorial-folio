@@ -1,0 +1,44 @@
+{
+  "title": "Molecular Dynamics Tutorial",
+  "subtitle": "Course Home · Molecular Dynamics Tutorial for Beginners",
+  "author": "Suman Saha · MIT License",
+  "volume": "md",
+  "chapterId": "md-00",
+  "htmlFile": "modules/index.html",
+  "pages": 2,
+  "volumePages": 289,
+  "pdfFile": "assets/books/md-00/book.pdf",
+  "outline": [
+    {
+      "title": "Course Home: Molecular Dynamics Tutorial for Beginners",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Lab 0.1: A particle hopping between two wells",
+      "page": 1,
+      "depth": 1
+    },
+    {
+      "title": "About this course",
+      "page": 1,
+      "depth": 0
+    },
+    {
+      "title": "Course modules",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Recommended reference book",
+      "page": 2,
+      "depth": 0
+    },
+    {
+      "title": "Attribution, license & contact",
+      "page": 2,
+      "depth": 0
+    }
+  ],
+  "codeSnippets": []
+}

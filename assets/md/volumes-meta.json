@@ -4,128 +4,136 @@
       "title": "Molecular Dynamics Tutorial",
       "subtitle": "A Concept-First Interactive Edition · Core, Water & Supplements",
       "chapters": {
+        "md-00": {
+          "title": "Course Home · Molecular Dynamics Tutorial for Beginners",
+          "shortTitle": "Course Home · Molecular Dynamics Tutorial for Beginners",
+          "order": 0,
+          "htmlFile": "modules/index.html",
+          "pages": 2,
+          "pdfFile": "assets/books/md-00/book.pdf"
+        },
         "md-01": {
           "title": "Module 1 · Introduction to Molecular Dynamics",
           "shortTitle": "Module 1 · Introduction to Molecular Dynamics",
-          "order": 0,
+          "order": 1,
           "htmlFile": "modules/01-intro.html",
-          "pages": 10,
+          "pages": 12,
           "pdfFile": "assets/books/md-01/book.pdf"
         },
         "md-02": {
           "title": "Module 2 · Physics of Molecular Dynamics",
           "shortTitle": "Module 2 · Physics of Molecular Dynamics",
-          "order": 1,
+          "order": 2,
           "htmlFile": "modules/02-physics.html",
-          "pages": 18,
+          "pages": 19,
           "pdfFile": "assets/books/md-02/book.pdf"
         },
         "md-03": {
           "title": "Module 3 · Non-Bonded Interactions and Electrostatics",
           "shortTitle": "Module 3 · Non-Bonded Interactions and Electrostatics",
-          "order": 2,
+          "order": 3,
           "htmlFile": "modules/03-nonbonded.html",
-          "pages": 22,
+          "pages": 25,
           "pdfFile": "assets/books/md-03/book.pdf"
         },
         "md-04": {
           "title": "Module 4 · Simulating One-Dimensional Systems",
           "shortTitle": "Module 4 · Simulating One-Dimensional Systems",
-          "order": 3,
+          "order": 4,
           "htmlFile": "modules/04-1d-simulations.html",
-          "pages": 18,
+          "pages": 23,
           "pdfFile": "assets/books/md-04/book.pdf"
         },
         "md-05": {
           "title": "Module 5 · The Sampling Challenge",
           "shortTitle": "Module 5 · The Sampling Challenge",
-          "order": 4,
+          "order": 5,
           "htmlFile": "modules/05-sampling.html",
-          "pages": 20,
+          "pages": 23,
           "pdfFile": "assets/books/md-05/book.pdf"
         },
         "md-06": {
           "title": "Module 6 · Umbrella Sampling and PMF Reconstruction",
           "shortTitle": "Module 6 · Umbrella Sampling and PMF Reconstruction",
-          "order": 5,
+          "order": 6,
           "htmlFile": "modules/06-umbrella.html",
-          "pages": 16,
+          "pages": 21,
           "pdfFile": "assets/books/md-06/book.pdf"
         },
         "md-07": {
           "title": "Module 7 · Metadynamics",
           "shortTitle": "Module 7 · Metadynamics",
-          "order": 6,
+          "order": 7,
           "htmlFile": "modules/07-metadynamics.html",
-          "pages": 18,
+          "pages": 26,
           "pdfFile": "assets/books/md-07/book.pdf"
         },
         "md-08": {
           "title": "Module 8 · Multi-Particle LJ Simulation with ASE",
           "shortTitle": "Module 8 · Multi-Particle LJ Simulation with ASE",
-          "order": 7,
+          "order": 8,
           "htmlFile": "modules/08-lj-fluid.html",
-          "pages": 24,
+          "pages": 32,
           "pdfFile": "assets/books/md-08/book.pdf"
         },
         "md-09": {
           "title": "Module 9 · Building a Water Model: Bonded Terms and SPC",
           "shortTitle": "Module 9 · Building a Water Model: Bonded Terms and SPC",
-          "order": 8,
+          "order": 9,
           "htmlFile": "modules/09-water-model.html",
-          "pages": 12,
+          "pages": 14,
           "pdfFile": "assets/books/md-09/book.pdf"
         },
         "md-10": {
           "title": "Module 10 · A Survey of Water Models",
           "shortTitle": "Module 10 · A Survey of Water Models",
-          "order": 9,
+          "order": 10,
           "htmlFile": "modules/10-water-models.html",
-          "pages": 14,
+          "pages": 13,
           "pdfFile": "assets/books/md-10/book.pdf"
         },
         "md-11": {
           "title": "Module 11 · MB-pol: Water from Many-Body Quantum Chemistry",
           "shortTitle": "Module 11 · MB-pol: Water from Many-Body Quantum Chemistry",
-          "order": 10,
+          "order": 11,
           "htmlFile": "modules/11-mb-pol.html",
-          "pages": 14,
+          "pages": 11,
           "pdfFile": "assets/books/md-11/book.pdf"
         },
         "md-12": {
           "title": "Module 12 · Measuring Liquid Water: Simulation versus Experiment",
           "shortTitle": "Module 12 · Measuring Liquid Water: Simulation versus Experiment",
-          "order": 11,
+          "order": 12,
           "htmlFile": "modules/12-water-properties.html",
-          "pages": 13,
+          "pages": 19,
           "pdfFile": "assets/books/md-12/book.pdf"
         },
         "md-s1": {
           "title": "Supplement S1 · Choosing Good Collective Variables",
           "shortTitle": "Supplement S1 · Choosing Good Collective Variables",
-          "order": 12,
+          "order": 13,
           "htmlFile": "modules/s1-choosing-cvs.html",
-          "pages": 16,
+          "pages": 19,
           "pdfFile": "assets/books/md-s1/book.pdf"
         },
         "md-s2": {
           "title": "Supplement S2 · WHAM Walkthrough",
           "shortTitle": "Supplement S2 · WHAM Walkthrough",
-          "order": 13,
+          "order": 14,
           "htmlFile": "modules/s2-wham.html",
-          "pages": 18,
+          "pages": 21,
           "pdfFile": "assets/books/md-s2/book.pdf"
         },
         "md-s3": {
           "title": "Supplement S3 · Particle Mesh Ewald in Detail",
           "shortTitle": "Supplement S3 · Particle Mesh Ewald in Detail",
-          "order": 14,
+          "order": 15,
           "htmlFile": "modules/s3-pme.html",
-          "pages": 8,
+          "pages": 7,
           "pdfFile": "assets/books/md-s3/book.pdf"
         }
       },
-      "totalPages": 241
+      "totalPages": 287
     }
   }
 }

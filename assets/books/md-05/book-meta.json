@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-05",
   "htmlFile": "modules/05-sampling.html",
-  "pages": 20,
-  "volumePages": 241,
+  "pages": 23,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-05/book.pdf",
   "outline": [
     {
@@ -61,17 +61,17 @@
     },
     {
       "title": "Lab 5.6: SHO: position histogram and PMF vs. analytical potential",
-      "page": 14,
+      "page": 15,
       "depth": 1
     },
     {
       "title": "Lab 5.7: Double well: histogram and PMF at kBT = 0.4",
-      "page": 16,
+      "page": 19,
       "depth": 1
     },
     {
       "title": "Lab 5.8: Ergodicity: short run vs. long run vs. exact Boltzmann",
-      "page": 18,
+      "page": 21,
       "depth": 1
     }
   ],

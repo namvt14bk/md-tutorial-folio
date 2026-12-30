@@ -5,8 +5,8 @@
   "volume": "md",
   "chapterId": "md-07",
   "htmlFile": "modules/07-metadynamics.html",
-  "pages": 18,
-  "volumePages": 241,
+  "pages": 26,
+  "volumePages": 288,
   "pdfFile": "assets/books/md-07/book.pdf",
   "outline": [
     {
@@ -26,62 +26,62 @@
     },
     {
       "title": "Lab 7.1: Metadynamics, live: filling the double well",
-      "page": 3,
+      "page": 4,
       "depth": 1
     },
     {
       "title": "How the bias works",
-      "page": 4,
+      "page": 5,
       "depth": 0
     },
     {
       "title": "Lab 7.2: Build V_bias from hills",
-      "page": 5,
+      "page": 6,
       "depth": 1
     },
     {
       "title": "Running metadynamics",
-      "page": 7,
+      "page": 8,
       "depth": 0
     },
     {
       "title": "Lab 7.3: Unbiased MD: CV over time → hill width σ",
-      "page": 8,
+      "page": 11,
       "depth": 1
     },
     {
       "title": "Lab 7.4: Run metadynamics (30,000 steps)",
-      "page": 10,
-      "depth": 1
-    },
-    {
-      "title": "Reconstructing F(x)",
-      "page": 11,
-      "depth": 0
-    },
-    {
-      "title": "Lab 7.5: Metadynamics trajectory and bias growth & convergence",
-      "page": 12,
-      "depth": 1
-    },
-    {
-      "title": "Lab 7.6: PMF from metadynamics vs analytical potential",
-      "page": 13,
-      "depth": 1
-    },
-    {
-      "title": "Lab 7.7: MetaD PMF convergence vs. number of hills",
       "page": 14,
       "depth": 1
     },
     {
-      "title": "Lab 7.8: Plain vs well-tempered: does the estimate converge?",
+      "title": "Reconstructing F(x)",
+      "page": 15,
+      "depth": 0
+    },
+    {
+      "title": "Lab 7.5: Metadynamics trajectory and bias growth & convergence",
       "page": 16,
       "depth": 1
     },
     {
+      "title": "Lab 7.6: PMF from metadynamics vs analytical potential",
+      "page": 19,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.7: MetaD PMF convergence vs. number of hills",
+      "page": 22,
+      "depth": 1
+    },
+    {
+      "title": "Lab 7.8: Plain vs well-tempered: does the estimate converge?",
+      "page": 23,
+      "depth": 1
+    },
+    {
       "title": "Umbrella vs MetaD",
-      "page": 17,
+      "page": 25,
       "depth": 0
     }
   ],
